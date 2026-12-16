@@ -59,7 +59,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         final double loadedCaffeine =
             (data['caffeineLimit'] as num?)?.toDouble() ?? 400;
 
-        final int loadedSleep = (data['sleepGoa'] as num?)?.toInt() ?? 8;
+        final int loadedSleep = (data['sleepGoal'] as num?)?.toInt() ?? 8;
 
         final int loadedBedtime =
             (data['preferredBedtime'] as num?)?.toInt() ?? 1380;
@@ -133,7 +133,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'caffeineLimit': CaffeineLimitGoalCard.dailyLimitMg,
         'sleepGoal': _sleepGoal,
-        'preferredBedTime': bedtimeMinutes,
+        'preferredBedtime': bedtimeMinutes,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 

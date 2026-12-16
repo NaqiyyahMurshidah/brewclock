@@ -13,6 +13,8 @@ import '../../widgets/statistics/sleep_score_card.dart';
 import '../../services/statistics_service.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/sleep_firestore_service.dart';
+import '../../services/firestore/user_profile_service.dart';
+import '../../services/sleep/sleep_prediction_service.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -204,19 +206,48 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
                       const SizedBox(height: 22),
 
-                      // SLEEP SCORE
-                      SleepScoreCard(
-                        // ML later
-                        score: 98,
+                      // SLEEP SCORE (ML prediction + real sleep log)
+                      StreamBuilder<int>(
+                        stream: UserProfileService.getSleepGoalStream(),
+                        initialData: 8,
+                        builder: (context, goalSnapshot) {
+                          final double sleepGoalHours =
+                              SleepPredictionService.goalToHours(
+                                goalSnapshot.data ?? 8,
+                              );
 
-                        // ML later
-                        quality: "Deeply Restful",
+                          // Ask the ML model, using this period's coffee.
+                          // Shows the built-in answer at once, then the
+                          // Flask server's answer when it arrives.
+                          return FutureBuilder<SleepPrediction>(
+                            future: SleepPredictionService.predictOnline(
+                              coffeeLogs: filteredCoffeeLogs,
+                              sleepGoalHours: sleepGoalHours,
+                            ),
+                            initialData: SleepPredictionService.predict(
+                              coffeeLogs: filteredCoffeeLogs,
+                              sleepGoalHours: sleepGoalHours,
+                            ),
+                            builder: (context, predictionSnapshot) {
+                              final SleepPrediction prediction =
+                                  predictionSnapshot.data!;
 
-                        // Real Firestore data
-                        bedtime: bedtimeText,
-                        wakeTime: wakeTimeText,
-                        duration: durationText,
-                        isExpanded: true,
+                              return SleepScoreCard(
+                                // From the ML model
+                                score: prediction.score,
+                                quality: prediction.label,
+                                stars: prediction.stars,
+                                predictedSleep: prediction.predictedText,
+
+                                // Real Firestore data
+                                bedtime: bedtimeText,
+                                wakeTime: wakeTimeText,
+                                duration: durationText,
+                                isExpanded: true,
+                              );
+                            },
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 20),

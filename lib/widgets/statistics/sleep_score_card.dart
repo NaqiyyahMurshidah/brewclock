@@ -7,6 +7,8 @@ class SleepScoreCard extends StatelessWidget {
   final String wakeTime;
   final String duration;
   final bool isExpanded;
+  final double stars; // 0 - 5, in half stars
+  final String? predictedSleep; // e.g. "6h 57m" from the ML model
 
   const SleepScoreCard({
     super.key,
@@ -15,8 +17,17 @@ class SleepScoreCard extends StatelessWidget {
     required this.bedtime,
     required this.wakeTime,
     required this.duration,
+    required this.stars,
+    this.predictedSleep,
     this.isExpanded = false,
   });
+
+  // full star, half star or empty star for each of the 5 positions
+  IconData _starIcon(int position) {
+    if (stars >= position + 1) return Icons.star;
+    if (stars >= position + 0.5) return Icons.star_half;
+    return Icons.star_border;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,13 +106,10 @@ class SleepScoreCard extends StatelessWidget {
             //star
             const SizedBox(height: 8),
 
-            const Row(
+            Row(
               children: [
-                Icon(Icons.star, color: Color(0xFFD8B17B), size: 24),
-                Icon(Icons.star, color: Color(0xFFD8B17B), size: 24),
-                Icon(Icons.star, color: Color(0xFFD8B17B), size: 24),
-                Icon(Icons.star, color: Color(0xFFD8B17B), size: 24),
-                Icon(Icons.star_half, color: Color(0xFFD8B17B), size: 24),
+                for (int i = 0; i < 5; i++)
+                  Icon(_starIcon(i), color: const Color(0xFFD8B17B), size: 24),
               ],
             ),
 
@@ -111,6 +119,14 @@ class SleepScoreCard extends StatelessWidget {
               quality,
               style: const TextStyle(color: Colors.white70, fontSize: 18),
             ),
+
+            if (predictedSleep != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                "Predicted sleep: $predictedSleep",
+                style: const TextStyle(color: Colors.white54, fontSize: 13),
+              ),
+            ],
 
             const SizedBox(height: 28),
 

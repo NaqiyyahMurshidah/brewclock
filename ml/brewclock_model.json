@@ -1,0 +1,88 @@
+{
+  "model": "LinearRegression (StandardScaler folded in)",
+  "target": "Sleep_Hours",
+  "features": [
+    "Age",
+    "Gender",
+    "Coffee_Intake",
+    "Caffeine_mg",
+    "Sleep_Quality",
+    "BMI",
+    "Stress_Level",
+    "Physical_Activity_Hours",
+    "Smoking"
+  ],
+  "intercept": 4.115531583120184,
+  "coefficients": {
+    "Age": 0.0006869044967604862,
+    "Gender": -0.012573153584172122,
+    "Coffee_Intake": -0.40713447819073667,
+    "Caffeine_mg": 0.004148469373361888,
+    "Sleep_Quality": 1.4216432133123218,
+    "BMI": -0.0023585296751912894,
+    "Stress_Level": 0.12706334325389015,
+    "Physical_Activity_Hours": 0.0052987390109546255,
+    "Smoking": 0.02281471571406067
+  },
+  "feature_min": {
+    "Age": 17.0,
+    "Gender": 0.0,
+    "Coffee_Intake": 0.0,
+    "Caffeine_mg": 0.0,
+    "Sleep_Quality": 0.0,
+    "BMI": 13.67942273,
+    "Stress_Level": 0.0,
+    "Physical_Activity_Hours": 0.0,
+    "Smoking": 0.0
+  },
+  "feature_max": {
+    "Age": 80.0,
+    "Gender": 2.0,
+    "Coffee_Intake": 7.8,
+    "Caffeine_mg": 742.2,
+    "Sleep_Quality": 3.0,
+    "BMI": 44.75308642,
+    "Stress_Level": 2.0,
+    "Physical_Activity_Hours": 15.0,
+    "Smoking": 1.0
+  },
+  "encodings": {
+    "Gender": {
+      "Male": 0,
+      "Female": 1,
+      "Other": 2
+    },
+    "Sleep_Quality": {
+      "Poor": 0,
+      "Fair": 1,
+      "Good": 2,
+      "Excellent": 3
+    },
+    "Stress_Level": {
+      "Low": 0,
+      "Medium": 1,
+      "High": 2
+    },
+    "Smoking": {
+      "No": 0,
+      "Yes": 1
+    }
+  },
+  "test_mae_hours": 0.4600613435028674,
+  "test_r2": 0.7620619410936539,
+  "sklearn_version": "1.6.1",
+  "example": {
+    "inputs": {
+      "Age": 37.0,
+      "Gender": 0.0,
+      "Coffee_Intake": 2.3,
+      "Caffeine_mg": 220.0,
+      "Sleep_Quality": 2.0,
+      "BMI": 27.2,
+      "Stress_Level": 0.0,
+      "Physical_Activity_Hours": 11.0,
+      "Smoking": 0.0
+    },
+    "expected_sleep_hours": 6.9546215603811845
+  }
+}

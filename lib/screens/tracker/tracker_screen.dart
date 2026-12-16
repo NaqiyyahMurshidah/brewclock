@@ -11,6 +11,8 @@ import '../../widgets/common/page_header.dart';
 import '../../services/caffeine/active_caffeine_calc.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/user_profile_service.dart';
+import '../../services/sleep/sleep_prediction_service.dart';
+import '../../services/statistics_service.dart';
 
 class TrackerScreen extends StatelessWidget {
   const TrackerScreen({super.key});
@@ -107,10 +109,53 @@ class TrackerScreen extends StatelessWidget {
 
                       const SizedBox(height: 24),
 
-                      // Still dummy for now
-                      const BedtimeForecastCard(
-                        caffeineLeft: 12,
-                        bedTime: "10:30 PM",
+                      // Bedtime forecast (real decay at bedtime + ML sleep)
+                      StreamBuilder<int>(
+                        stream: UserProfileService.getPreferredBedtimesStream(),
+                        initialData: 1380, // 11:00 PM
+                        builder: (context, bedtimeSnapshot) {
+                          final DateTime bedtime =
+                              ActiveCaffeineCalc.nextBedtime(
+                                now: now,
+                                bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
+                              );
+
+                          // caffeine still in the body at bedtime
+                          final double caffeineAtBedtime =
+                              ActiveCaffeineCalc.calculateTotalActivateCaffeine(
+                                logs: logs,
+                                now: bedtime,
+                              );
+
+                          // ML model, using today's coffee.
+                          // Built-in answer at once, then the Flask server's.
+                          final todayLogs = StatisticsService.filterLogs(
+                            logs: logs,
+                            now: now,
+                            period: "today",
+                          );
+
+                          return FutureBuilder<SleepPrediction>(
+                            future: SleepPredictionService.predictOnline(
+                              coffeeLogs: todayLogs,
+                              sleepGoalHours: 8, // score not shown here
+                            ),
+                            initialData: SleepPredictionService.predict(
+                              coffeeLogs: todayLogs,
+                              sleepGoalHours: 8,
+                            ),
+                            builder: (context, predictionSnapshot) {
+                              return BedtimeForecastCard(
+                                caffeineLeft: caffeineAtBedtime.round(),
+                                bedTime: TimeOfDay.fromDateTime(
+                                  bedtime,
+                                ).format(context),
+                                predictedSleep:
+                                    predictionSnapshot.data!.predictedText,
+                              );
+                            },
+                          );
+                        },
                       ),
                     ],
                   ),

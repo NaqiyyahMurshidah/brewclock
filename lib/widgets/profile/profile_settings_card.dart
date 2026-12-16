@@ -60,7 +60,7 @@ class ProfileSettingsCard extends StatelessWidget {
         ProfileSettingsTile(
           icon: Icons.notifications_none_rounded,
           title: 'Notifications',
-          subtitle: 'Reminders and weekly summary',
+          subtitle: 'Bedtime, caffeine and log reminders',
           onTap: onNotificationsTap!,
         ),
 

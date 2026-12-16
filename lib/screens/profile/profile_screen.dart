@@ -9,6 +9,7 @@ import '../../models/user_profile.dart';
 import '../../screens/settings/goals_screen.dart';
 import '../../services/firestore/user_profile_service.dart';
 import 'help_about_screen.dart';
+import 'notifications_screen.dart';
 import 'privacy_data_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -45,9 +46,7 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              ProfileHeaderCard(
-                onEditProfile: () => _openEditProfile(context),
-              ),
+              ProfileHeaderCard(onEditProfile: () => _openEditProfile(context)),
 
               const SizedBox(height: 16),
 
@@ -109,9 +108,10 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
                 onNotificationsTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Reminders are coming soon'),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
                     ),
                   );
                 },

@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../models/user_profile.dart';
 import '../../services/firestore/profile_image_service.dart';
+import '../../services/firestore/user_profile_service.dart';
+import '../../widgets/profile/health_details_form.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -16,6 +19,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final ImagePicker _picker = ImagePicker();
 
   bool _uploadingImage = false;
+
+  // Load the saved health details once when the screen opens
+  final Future<UserProfile> _profileFuture = UserProfileService.getUserProfile();
 
   Future<void> _pickProfileImage() async {
     try {
@@ -162,9 +168,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
             const SizedBox(height: 30),
 
-            // You can put name/email editing here later
             const Text(
-              "Profile Information",
+              "Health Details",
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 20,
@@ -172,12 +177,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
 
-            // Example:
-            // Name field
-            // Email field
-            // Save button
+            // ==============================
+            // HEALTH DETAILS (for sleep prediction)
+            // ==============================
+            FutureBuilder<UserProfile>(
+              future: _profileFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFFD8B17B),
+                      ),
+                    ),
+                  );
+                }
+
+                return HealthDetailsForm(
+                  initial: snapshot.data ?? UserProfile.empty,
+                  onSave: UserProfileService.saveHealthDetails,
+                );
+              },
+            ),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
+import '../../models/user_profile.dart';
 
 import '../../widgets/tracker/active_caffeine_card.dart';
 import '../../widgets/tracker/decay_curve_card.dart';
@@ -135,24 +136,39 @@ class TrackerScreen extends StatelessWidget {
                             period: "today",
                           );
 
-                          return FutureBuilder<SleepPrediction>(
-                            future: SleepPredictionService.predictOnline(
-                              coffeeLogs: todayLogs,
-                              sleepGoalHours: 8, // score not shown here
-                              saveForDay: now, // save tonight's prediction
-                            ),
-                            initialData: SleepPredictionService.predict(
-                              coffeeLogs: todayLogs,
-                              sleepGoalHours: 8,
-                            ),
-                            builder: (context, predictionSnapshot) {
-                              return BedtimeForecastCard(
-                                caffeineLeft: caffeineAtBedtime.round(),
-                                bedTime: TimeOfDay.fromDateTime(
-                                  bedtime,
-                                ).format(context),
-                                predictedSleep:
-                                    predictionSnapshot.data!.predictedText,
+                          // The user's health details (Edit Profile)
+                          return StreamBuilder<UserProfile>(
+                            stream: UserProfileService.getUserProfileStream(),
+                            builder: (context, profileSnapshot) {
+                              final SleepProfile profile =
+                                  (profileSnapshot.data ?? UserProfile.empty)
+                                      .toSleepProfile();
+
+                              return FutureBuilder<SleepPrediction>(
+                                future: SleepPredictionService.predictOnline(
+                                  coffeeLogs: todayLogs,
+                                  profile: profile,
+                                  sleepGoalHours: 8, // score not shown here
+                                  // save tonight's prediction, but only once
+                                  // the real profile has loaded
+                                  saveForDay:
+                                      profileSnapshot.hasData ? now : null,
+                                ),
+                                initialData: SleepPredictionService.predict(
+                                  coffeeLogs: todayLogs,
+                                  profile: profile,
+                                  sleepGoalHours: 8,
+                                ),
+                                builder: (context, predictionSnapshot) {
+                                  return BedtimeForecastCard(
+                                    caffeineLeft: caffeineAtBedtime.round(),
+                                    bedTime: TimeOfDay.fromDateTime(
+                                      bedtime,
+                                    ).format(context),
+                                    predictedSleep:
+                                        predictionSnapshot.data!.predictedText,
+                                  );
+                                },
                               );
                             },
                           );

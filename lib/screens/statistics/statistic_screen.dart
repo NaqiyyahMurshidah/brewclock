@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
 import '../../models/sleep_log.dart';
+import '../../models/user_profile.dart';
 
 import '../../widgets/statistics/top_drink_card.dart';
 import '../../widgets/statistics/caff_sleep_chart_card.dart';
@@ -216,39 +217,54 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                 goalSnapshot.data ?? 8,
                               );
 
-                          // Ask the ML model, using this period's coffee.
-                          // Shows the built-in answer at once, then the
-                          // Flask server's answer when it arrives.
-                          return FutureBuilder<SleepPrediction>(
-                            future: SleepPredictionService.predictOnline(
-                              coffeeLogs: filteredCoffeeLogs,
-                              sleepGoalHours: sleepGoalHours,
-                              // Only "Today" is a prediction for one night;
-                              // week/month are averages, so don't save those.
-                              saveForDay: _selectedPeriod == StatsPeriod.today
-                                  ? now
-                                  : null,
-                            ),
-                            initialData: SleepPredictionService.predict(
-                              coffeeLogs: filteredCoffeeLogs,
-                              sleepGoalHours: sleepGoalHours,
-                            ),
-                            builder: (context, predictionSnapshot) {
-                              final SleepPrediction prediction =
-                                  predictionSnapshot.data!;
+                          // The user's health details (Edit Profile)
+                          return StreamBuilder<UserProfile>(
+                            stream: UserProfileService.getUserProfileStream(),
+                            builder: (context, profileSnapshot) {
+                              final SleepProfile profile =
+                                  (profileSnapshot.data ?? UserProfile.empty)
+                                      .toSleepProfile();
 
-                              return SleepScoreCard(
-                                // From the ML model
-                                score: prediction.score,
-                                quality: prediction.label,
-                                stars: prediction.stars,
-                                predictedSleep: prediction.predictedText,
+                              // Ask the ML model, using this period's coffee.
+                              // Shows the built-in answer at once, then the
+                              // Flask server's answer when it arrives.
+                              return FutureBuilder<SleepPrediction>(
+                                future: SleepPredictionService.predictOnline(
+                                  coffeeLogs: filteredCoffeeLogs,
+                                  profile: profile,
+                                  sleepGoalHours: sleepGoalHours,
+                                  // Only "Today" is a prediction for one
+                                  // night; week/month are averages, so don't
+                                  // save those. Wait for the real profile.
+                                  saveForDay:
+                                      _selectedPeriod == StatsPeriod.today &&
+                                          profileSnapshot.hasData
+                                      ? now
+                                      : null,
+                                ),
+                                initialData: SleepPredictionService.predict(
+                                  coffeeLogs: filteredCoffeeLogs,
+                                  profile: profile,
+                                  sleepGoalHours: sleepGoalHours,
+                                ),
+                                builder: (context, predictionSnapshot) {
+                                  final SleepPrediction prediction =
+                                      predictionSnapshot.data!;
 
-                                // Real Firestore data
-                                bedtime: bedtimeText,
-                                wakeTime: wakeTimeText,
-                                duration: durationText,
-                                isExpanded: true,
+                                  return SleepScoreCard(
+                                    // From the ML model
+                                    score: prediction.score,
+                                    quality: prediction.label,
+                                    stars: prediction.stars,
+                                    predictedSleep: prediction.predictedText,
+
+                                    // Real Firestore data
+                                    bedtime: bedtimeText,
+                                    wakeTime: wakeTimeText,
+                                    duration: durationText,
+                                    isExpanded: true,
+                                  );
+                                },
                               );
                             },
                           );

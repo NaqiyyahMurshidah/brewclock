@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../models/user_profile.dart';
 import '../../services/firestore/profile_image_service.dart';
 import '../../services/firestore/user_profile_service.dart';
+import '../../services/firestore/auth_service.dart';
+import '../../widgets/profile/account_details_form.dart';
 import '../../widgets/profile/health_details_form.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -20,7 +22,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   bool _uploadingImage = false;
 
-  // Load the saved health details once when the screen opens
+  // Load the saved name and health details once when the screen opens
+  final Future<String> _nameFuture = UserProfileService.getName().first;
   final Future<UserProfile> _profileFuture = UserProfileService.getUserProfile();
 
   Future<void> _pickProfileImage() async {
@@ -167,6 +170,40 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
 
             const SizedBox(height: 30),
+
+            // ==============================
+            // ACCOUNT (name, email, password)
+            // ==============================
+            const Text(
+              "Account",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            FutureBuilder<String>(
+              future: _nameFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const SizedBox(height: 60);
+                }
+
+                return AccountDetailsForm(
+                  initialName: snapshot.data ?? "",
+                  email: UserProfileService.signInEmail,
+                  onSaveName: UserProfileService.updateName,
+                  onResetPassword: () => AuthService().sendPasswordResetEmail(
+                    email: UserProfileService.signInEmail,
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 36),
 
             const Text(
               "Health Details",

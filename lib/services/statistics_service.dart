@@ -34,6 +34,57 @@ class StatisticsService {
     return logs;
   }
 
+  // ---------- Profile page stats ----------
+
+  static DateTime _day(DateTime time) =>
+      DateTime(time.year, time.month, time.day);
+
+  /// Days in a row (up to today) with at least one coffee or sleep log.
+  /// If nothing is logged yet today, the streak still counts up to yesterday,
+  /// so it doesn't reset in the morning.
+  static int logStreak({
+    required List<CaffeineLog> coffeeLogs,
+    required List<SleepLog> sleepLogs,
+    required DateTime now,
+  }) {
+    final Set<DateTime> loggedDays = {
+      for (final log in coffeeLogs) _day(log.consumedAt),
+      for (final log in sleepLogs) _day(log.wakeTime),
+    };
+
+    DateTime day = _day(now);
+    if (!loggedDays.contains(day)) {
+      day = day.subtract(const Duration(days: 1));
+    }
+
+    int streak = 0;
+    while (loggedDays.contains(day)) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  /// Average caffeine per day over the last [days] days (including today),
+  /// counting only the days the user drank coffee.
+  static double averageDailyCaffeine({
+    required List<CaffeineLog> logs,
+    required DateTime now,
+    int days = 7,
+  }) {
+    final DateTime start = _day(now).subtract(Duration(days: days - 1));
+
+    final Map<DateTime, int> totals = {};
+    for (final log in logs) {
+      final DateTime day = _day(log.consumedAt);
+      if (day.isBefore(start) || day.isAfter(_day(now))) continue;
+      totals[day] = (totals[day] ?? 0) + log.caffeineMg;
+    }
+
+    if (totals.isEmpty) return 0;
+    return totals.values.reduce((a, b) => a + b) / totals.length;
+  }
+
   static double averageCaffeine(List<CaffeineLog> logs) {
     if (logs.isEmpty) return 0;
     final total = logs.fold<int>(0, (sum, log) => sum + log.caffeineMg);

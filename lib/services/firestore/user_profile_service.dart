@@ -137,6 +137,20 @@ class UserProfileService {
     }, SetOptions(merge: true));
   }
 
+  //=========================
+  // account (name and email)
+  static Future<void> updateName(String name) async {
+    if (currentUser == null) return;
+
+    await userDocument.set({
+      'name': name,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// The email the user signed in with (from Firebase Auth).
+  static String get signInEmail => currentUser?.email ?? "";
+
   //=========
   //get name
 

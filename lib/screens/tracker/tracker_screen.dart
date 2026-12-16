@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
 import '../../models/user_profile.dart';
 
 import '../../widgets/tracker/active_caffeine_card.dart';
 import '../../widgets/tracker/decay_curve_card.dart';
+import '../../services/caffeine/caffeine_curve.dart';
 import '../../widgets/tracker/bedtime_forecast_card.dart';
 import '../../widgets/common/page_header.dart';
 
@@ -58,13 +58,6 @@ class TrackerScreen extends StatelessWidget {
               now: now,
             );
 
-        // Generate decay curve
-        final List<FlSpot> decaySpots = ActiveCaffeineCalc.generateDecayCurve(
-          logs: logs,
-          startTime: now,
-          hoursToShow: 12,
-        );
-
         // Get user's caffeine limit from Firestore
         return StreamBuilder<int>(
           stream: UserProfileService.getCaffeineLimitStream(),
@@ -105,8 +98,23 @@ class TrackerScreen extends StatelessWidget {
 
                       const SizedBox(height: 24),
 
-                      // Decay curve
-                      DecayCurveCard(spots: decaySpots, startTime: now),
+                      // Caffeine in your body: now -> bedtime
+                      StreamBuilder<int>(
+                        stream: UserProfileService.getPreferredBedtimesStream(),
+                        initialData: 1380, // 11:00 PM
+                        builder: (context, bedtimeSnapshot) {
+                          return DecayCurveCard(
+                            curve: CaffeineCurve.build(
+                              logs: logs,
+                              now: now,
+                              bedtime: ActiveCaffeineCalc.nextBedtime(
+                                now: now,
+                                bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
 
                       const SizedBox(height: 24),
 
@@ -151,8 +159,9 @@ class TrackerScreen extends StatelessWidget {
                                   sleepGoalHours: 8, // score not shown here
                                   // save tonight's prediction, but only once
                                   // the real profile has loaded
-                                  saveForDay:
-                                      profileSnapshot.hasData ? now : null,
+                                  saveForDay: profileSnapshot.hasData
+                                      ? now
+                                      : null,
                                 ),
                                 initialData: SleepPredictionService.predict(
                                   coffeeLogs: todayLogs,

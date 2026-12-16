@@ -48,6 +48,9 @@ class CaffSleepChartCard extends StatelessWidget {
 
   final String caffeineLabel;
 
+  /// Key numbers + one sentence above the chart (see ChartSummary).
+  final Widget? summary;
+
   const CaffSleepChartCard({
     super.key,
     required this.caffeineMg,
@@ -59,6 +62,7 @@ class CaffSleepChartCard extends StatelessWidget {
     this.nowX,
     this.gridEvery = 1,
     this.caffeineLabel = "Caffeine (mg)",
+    this.summary,
   });
 
   static const Color _gold = Color(0xFFD8B17B);
@@ -109,6 +113,12 @@ class CaffSleepChartCard extends StatelessWidget {
                 style: const TextStyle(color: Colors.white54, fontSize: 13),
               ),
             ),
+
+          if (summary != null) ...[
+            const SizedBox(height: 14),
+            summary!,
+            const SizedBox(height: 6),
+          ],
 
           const SizedBox(height: 14),
 

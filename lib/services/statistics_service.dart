@@ -4,6 +4,63 @@ import '../models/coffee_log.dart';
 import '../models/sleep_log.dart';
 import 'caffeine/active_caffeine_calc.dart';
 
+/// One drink in the "Your coffee" card: how often and how strong.
+class DrinkStat {
+  final String name;
+  final int count;
+  final int totalMg;
+  final bool fromCafe;
+
+  const DrinkStat({
+    required this.name,
+    required this.count,
+    required this.totalMg,
+    required this.fromCafe,
+  });
+
+  int get averageMg => count == 0 ? 0 : (totalMg / count).round();
+}
+
+/// "On higher-caffeine days you slept 48 min less than on lighter days."
+class CaffeineSleepInsight {
+  final int nights; // nights compared
+  final double higherMg; // average caffeine on the higher days
+  final double lighterMg;
+  final double higherSleepHours; // average sleep the nights after
+  final double lighterSleepHours;
+
+  const CaffeineSleepInsight({
+    required this.nights,
+    required this.higherMg,
+    required this.lighterMg,
+    required this.higherSleepHours,
+    required this.lighterSleepHours,
+  });
+
+  /// Sleep after higher days minus sleep after lighter days, in minutes.
+  /// Negative = less sleep after more caffeine.
+  int get differenceMinutes =>
+      ((higherSleepHours - lighterSleepHours) * 60).round();
+
+  static String _duration(int minutes) => minutes < 60
+      ? "$minutes min"
+      : "${minutes ~/ 60}h ${minutes % 60}m";
+
+  String get sentence {
+    final int diff = differenceMinutes;
+    final String higher = "${higherMg.round()} mg";
+    final String lighter = "${lighterMg.round()} mg";
+
+    if (diff.abs() < 15) {
+      return "You slept about the same after higher-caffeine days "
+          "(~$higher) and lighter days (~$lighter).";
+    }
+    return "After higher-caffeine days (~$higher) you slept "
+        "${_duration(diff.abs())} ${diff < 0 ? 'less' : 'more'} than after "
+        "lighter days (~$lighter).";
+  }
+}
+
 /// A stretch of sleep on the Today chart, in hours after midnight (0–24).
 /// [planned] = tonight's bedtime from the Goals screen, not a logged sleep.
 class SleepBand {
@@ -185,6 +242,84 @@ class StatisticsService {
     return bands;
   }
 
+  // ---------- Caffeine -> the night after ----------
+
+  /// The night a sleep log belongs to = the day before the wake-up day.
+  /// Woke Wed 7 AM -> Tuesday night, the night after Tuesday's coffee.
+  static DateTime _nightOf(SleepLog log) =>
+      DateTime(log.wakeTime.year, log.wakeTime.month, log.wakeTime.day - 1);
+
+  /// Hours slept on the night AFTER each day in [days] (the sleep that day's
+  /// coffee can affect). Null when that night wasn't logged.
+  static List<double?> sleepByNight({
+    required List<SleepLog> logs,
+    required List<DateTime> days,
+  }) {
+    final Map<DateTime, SleepLog> byNight = {
+      for (final log in logs) _nightOf(log): log, // last log wins
+    };
+    return [
+      for (final day in days)
+        byNight[_day(day)] == null
+            ? null
+            : byNight[_day(day)]!.duration.inMinutes / 60,
+    ];
+  }
+
+  /// Compares sleep after higher-caffeine days with sleep after lighter days,
+  /// over [days]. Uses only days whose following night was logged (a day
+  /// with no coffee logged counts as 0 mg). Null until there are at least
+  /// [minNights] such nights, or if every day had the same caffeine.
+  static CaffeineSleepInsight? caffeineSleepInsight({
+    required List<CaffeineLog> coffeeLogs,
+    required List<SleepLog> sleepLogs,
+    required List<DateTime> days,
+    int minNights = 4,
+  }) {
+    final Map<DateTime, int> mgByDay = {};
+    for (final log in coffeeLogs) {
+      final DateTime day = _day(log.consumedAt);
+      mgByDay[day] = (mgByDay[day] ?? 0) + log.caffeineMg;
+    }
+    final Map<DateTime, SleepLog> byNight = {
+      for (final log in sleepLogs) _nightOf(log): log,
+    };
+
+    // (caffeine that day, hours slept that night)
+    final List<(int, double)> pairs = [
+      for (final day in days.map(_day))
+        if (byNight[day] != null)
+          (mgByDay[day] ?? 0, byNight[day]!.duration.inMinutes / 60),
+    ];
+    if (pairs.length < minNights) return null;
+
+    pairs.sort((a, b) => a.$1.compareTo(b.$1));
+    if (pairs.first.$1 == pairs.last.$1) return null; // nothing to compare
+
+    // Lighter half vs higher half (the middle day of an odd count is left out)
+    final int half = pairs.length ~/ 2;
+    final lighter = pairs.sublist(0, half);
+    final higher = pairs.sublist(pairs.length - half);
+
+    double avg(List<num> values) =>
+        values.fold<double>(0, (sum, v) => sum + v) / values.length;
+
+    return CaffeineSleepInsight(
+      nights: pairs.length,
+      lighterMg: avg([for (final p in lighter) p.$1]),
+      higherMg: avg([for (final p in higher) p.$1]),
+      lighterSleepHours: avg([for (final p in lighter) p.$2]),
+      higherSleepHours: avg([for (final p in higher) p.$2]),
+    );
+  }
+
+  /// Average of the non-null values, or null if there are none.
+  static double? averageOf(List<double?> values) {
+    final List<double> known = values.whereType<double>().toList();
+    if (known.isEmpty) return null;
+    return known.reduce((a, b) => a + b) / known.length;
+  }
+
   // ---------- Monthly chart (by month) ----------
 
   /// Average caffeine per day (days with coffee) for each month, Jan–Dec of
@@ -210,7 +345,7 @@ class StatisticsService {
   }
 
   /// Average hours slept per logged night for each month, Jan–Dec of [now]'s
-  /// year (by wake-up day). Null when no sleep was logged that month.
+  /// year (by the night it started). Null when no sleep was logged.
   static List<double?> sleepByMonth({
     required List<SleepLog> logs,
     required DateTime now,
@@ -218,15 +353,14 @@ class StatisticsService {
     return [
       for (int month = 1; month <= 12; month++)
         _monthAverage(
-          logs
-              .where(
-                (l) => l.wakeTime.year == now.year && l.wakeTime.month == month,
-              )
-              .toList(),
+          logs.where((l) {
+            final DateTime night = _nightOf(l);
+            return night.year == now.year && night.month == month;
+          }).toList(),
           (List<SleepLog> monthLogs) {
-            // one night per wake-up day (the last log wins)
+            // one log per night (the last log wins)
             final Map<DateTime, SleepLog> byDay = {
-              for (final log in monthLogs) _day(log.wakeTime): log,
+              for (final log in monthLogs) _nightOf(log): log,
             };
             return byDay.values.fold<int>(
                   0,
@@ -298,6 +432,31 @@ class StatisticsService {
 
     if (totals.isEmpty) return 0;
     return totals.values.reduce((a, b) => a + b) / totals.length;
+  }
+
+  /// Drinks in [logs] grouped by name, most-drunk first (ties: more mg
+  /// first). Cafe drinks use their name ("Latte"), home coffee its brand.
+  static List<DrinkStat> drinkBreakdown(List<CaffeineLog> logs) {
+    final Map<String, List<CaffeineLog>> byName = {};
+    for (final log in logs) {
+      final String name = log.drinkName ?? log.brand ?? "Coffee";
+      byName.putIfAbsent(name, () => []).add(log);
+    }
+
+    final List<DrinkStat> stats = [
+      for (final entry in byName.entries)
+        DrinkStat(
+          name: entry.key,
+          count: entry.value.length,
+          totalMg: entry.value.fold(0, (sum, log) => sum + log.caffeineMg),
+          fromCafe: entry.value.first.source == CoffeeSource.cafe,
+        ),
+    ];
+    stats.sort((a, b) {
+      final int byCount = b.count.compareTo(a.count);
+      return byCount != 0 ? byCount : b.totalMg.compareTo(a.totalMg);
+    });
+    return stats;
   }
 
   static double averageCaffeine(List<CaffeineLog> logs) {

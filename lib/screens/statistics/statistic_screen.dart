@@ -11,6 +11,10 @@ import '../../widgets/statistics/caff_sleep_chart_card.dart';
 import '../../widgets/common/page_header.dart';
 import '../../widgets/statistics/sleep_score_card.dart';
 import '../../widgets/statistics/prediction_accuracy_card.dart';
+import '../../widgets/statistics/caffeine_sleep_bars_card.dart';
+import '../../widgets/statistics/chart_summary.dart';
+import '../../services/caffeine/active_caffeine_calc.dart';
+import '../../services/caffeine/caffeine_curve.dart';
 
 import '../../services/statistics_service.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
@@ -110,21 +114,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
               durationText = "${hours}h ${minutes}m";
             }
-
-            // AVERAGE CAFFEINE PER DAY (days with coffee in this period)
-            final double avgCaffeine = StatisticsService.averagePerDay(
-              filteredCoffeeLogs,
-            );
-
-            // TOP DRINK
-            final String topDrink = StatisticsService.topDrink(
-              filteredCoffeeLogs,
-            );
-
-            final int topDrinkMg = StatisticsService.topDrinkCaffeine(
-              filteredCoffeeLogs,
-              topDrink,
-            );
 
             // UI
             return Scaffold(
@@ -286,10 +275,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
                       // TOP DRINK
                       TopDrinkCard(
-                        topDrinkMg: topDrinkMg,
-                        caffeineType: topDrink,
-                        maxCaffeine: 200,
-                        avgCaffeine: avgCaffeine.round(),
+                        logs: filteredCoffeeLogs,
+                        isToday: _selectedPeriod == StatsPeriod.today,
+                        periodLabel: switch (_selectedPeriod) {
+                          StatsPeriod.today => "Today",
+                          StatsPeriod.week => "This week",
+                          StatsPeriod.month => "This month",
+                        },
                       ),
 
                       const SizedBox(height: 22),
@@ -314,8 +306,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   // CAFFEINE VS SLEEP CHART
-  /// Today: by clock (12 AM – 12 AM). Weekly: by day (Mon–Sun).
-  /// Monthly: by month (Jan–Dec).
+  // Today: by clock. Weekly: by day. Monthly: by month.
+  // Each view starts with the key numbers and one plain sentence.
   Widget _buildChart({
     required List<CaffeineLog> coffeeLogs,
     required List<SleepLog> sleepLogs,
@@ -323,93 +315,271 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }) {
     switch (_selectedPeriod) {
       case StatsPeriod.today:
-        // Points every 30 min: index 0 = 12 AM, 12 = 6 AM, 48 = 12 AM
-        final List<double> caffeine = StatisticsService.caffeineByClock(
+        return _todayChart(coffeeLogs, sleepLogs, now);
+      case StatsPeriod.week:
+        return _weekChart(coffeeLogs, sleepLogs, now);
+      case StatsPeriod.month:
+        return _yearChart(coffeeLogs, sleepLogs, now);
+    }
+  }
+
+  static const List<String> _monthNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  static const List<String> _dayNames = [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+  ];
+
+  static String _hoursText(double? hours) =>
+      hours == null ? "--" : CaffeineSleepBarsCard.hoursText(hours);
+
+  // Sleep goal (hours) for the dashed goal line
+  Widget _withSleepGoal(Widget Function(double goalHours) build) {
+    return StreamBuilder<int>(
+      stream: UserProfileService.getSleepGoalStream(),
+      initialData: 8,
+      builder: (context, snapshot) =>
+          build(SleepPredictionService.goalToHours(snapshot.data ?? 8)),
+    );
+  }
+
+  /// "Keep logging" message until there are enough nights to compare.
+  static String _notEnoughYet(int nightsLogged) => nightsLogged == 0
+      ? "Log your sleep each morning to see how your coffee affects it."
+      : "$nightsLogged ${nightsLogged == 1 ? 'night' : 'nights'} logged so "
+            "far. Log at least 4 to see how your coffee affects your sleep.";
+
+  Widget _todayChart(
+    List<CaffeineLog> coffeeLogs,
+    List<SleepLog> sleepLogs,
+    DateTime now,
+  ) {
+    // Points every 30 min: index 0 = 12 AM, 12 = 6 AM, 48 = 12 AM
+    final List<double> caffeine = StatisticsService.caffeineByClock(
+      logs: coffeeLogs,
+      now: now,
+    );
+    final double nowX = (now.hour * 60 + now.minute) / 30;
+    const Map<int, String> clockLabels = {
+      0: "12AM",
+      12: "6AM",
+      24: "12PM",
+      36: "6PM",
+      48: "12AM",
+    };
+
+    final int todayMg = StatisticsService.filterLogs(
+      logs: coffeeLogs,
+      now: now,
+      period: "today",
+    ).fold(0, (sum, log) => sum + log.caffeineMg);
+
+    final List<SleepLog> lastNight = StatisticsService.filtersSleepLogs(
+      logs: sleepLogs,
+      now: now,
+      period: "today",
+    );
+
+    return StreamBuilder<int>(
+      stream: UserProfileService.getPreferredBedtimesStream(),
+      initialData: 1380,
+      builder: (context, bedtimeSnapshot) {
+        final int bedtimeMinutes = bedtimeSnapshot.data ?? 1380;
+        final bands = StatisticsService.sleepBandsToday(
+          sleepLogs: sleepLogs,
+          now: now,
+          bedtimeMinutes: bedtimeMinutes,
+        );
+
+        // Same sentence as the Tracker's "Caffeine in your body" card
+        final CaffeineCurve curve = CaffeineCurve.build(
           logs: coffeeLogs,
           now: now,
-        );
-        final double nowX = (now.hour * 60 + now.minute) / 30;
-        const Map<int, String> clockLabels = {
-          0: "12AM",
-          12: "6AM",
-          24: "12PM",
-          36: "6PM",
-          48: "12AM",
-        };
-
-        return StreamBuilder<int>(
-          stream: UserProfileService.getPreferredBedtimesStream(),
-          initialData: 1380,
-          builder: (context, bedtimeSnapshot) {
-            final bands = StatisticsService.sleepBandsToday(
-              sleepLogs: sleepLogs,
-              now: now,
-              bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
-            );
-            return CaffSleepChartCard(
-              subtitle: "Today",
-              caffeineLabel: "Caffeine in body (mg)",
-              caffeineMg: caffeine,
-              caffeineForecastFrom: nowX.floor(),
-              nowX: nowX,
-              bands: [
-                for (final band in bands)
-                  ChartBand(
-                    startX: band.startHour * 2,
-                    endX: band.endHour * 2,
-                    planned: band.planned,
-                  ),
-              ],
-              gridEvery: 6, // every 3 hours
-              xLabels: [for (int i = 0; i <= 48; i++) clockLabels[i] ?? ""],
-            );
-          },
-        );
-
-      case StatsPeriod.week:
-        final List<DateTime> days = StatisticsService.chartDays(
-          now: now,
-          period: "week",
-        );
-        const List<String> weekLetters = ["M", "T", "W", "T", "F", "S", "S"];
-        return CaffSleepChartCard(
-          subtitle: "This week",
-          caffeineMg: StatisticsService.dailyCaffeine(
-            logs: coffeeLogs,
-            days: days,
+          bedtime: ActiveCaffeineCalc.nextBedtime(
             now: now,
+            bedtimeMinutes: bedtimeMinutes,
           ),
-          sleepHours: StatisticsService.dailySleepHours(
-            logs: sleepLogs,
-            days: days,
-          ),
-          xLabels: [for (final day in days) weekLetters[day.weekday - 1]],
         );
+        final bool good = curve.sleepFriendlyAtBedtime;
 
-      case StatsPeriod.month:
         return CaffSleepChartCard(
-          subtitle: "${now.year} · avg per day",
-          caffeineMg: StatisticsService.caffeineByMonth(
-            logs: coffeeLogs,
-            now: now,
+          subtitle: "Today, by the clock",
+          summary: ChartSummary(
+            stats: [
+              ChartStat("COFFEE TODAY", "$todayMg mg"),
+              ChartStat(
+                "LAST NIGHT",
+                lastNight.isEmpty
+                    ? "Not logged"
+                    : _hoursText(lastNight.last.duration.inMinutes / 60),
+                color: Colors.cyan,
+              ),
+            ],
+            message: curve.summary(
+              (t) => TimeOfDay.fromDateTime(t).format(context),
+            ),
+            icon: good ? Icons.check_circle_outline : Icons.info_outline,
+            iconColor: good ? const Color(0xFF8FC98F) : const Color(0xFFE0A86A),
           ),
-          sleepHours: StatisticsService.sleepByMonth(logs: sleepLogs, now: now),
-          xLabels: const [
-            "J",
-            "F",
-            "M",
-            "A",
-            "M",
-            "J",
-            "J",
-            "A",
-            "S",
-            "O",
-            "N",
-            "D",
+          caffeineLabel: "Caffeine in body (mg)",
+          caffeineMg: caffeine,
+          caffeineForecastFrom: nowX.floor(),
+          nowX: nowX,
+          bands: [
+            for (final band in bands)
+              ChartBand(
+                startX: band.startHour * 2,
+                endX: band.endHour * 2,
+                planned: band.planned,
+              ),
           ],
+          gridEvery: 6, // every 3 hours
+          xLabels: [for (int i = 0; i <= 48; i++) clockLabels[i] ?? ""],
         );
-    }
+      },
+    );
+  }
+
+  Widget _weekChart(
+    List<CaffeineLog> coffeeLogs,
+    List<SleepLog> sleepLogs,
+    DateTime now,
+  ) {
+    final List<DateTime> days = StatisticsService.chartDays(
+      now: now,
+      period: "week",
+    );
+    final List<double?> sleep = StatisticsService.sleepByNight(
+      logs: sleepLogs,
+      days: days,
+    );
+    final insight = StatisticsService.caffeineSleepInsight(
+      coffeeLogs: coffeeLogs,
+      sleepLogs: sleepLogs,
+      days: days.where((d) => !d.isAfter(now)).toList(),
+    );
+    final double avgMg = StatisticsService.averagePerDay(
+      StatisticsService.filterLogs(logs: coffeeLogs, now: now, period: "week"),
+    );
+    const List<String> letters = ["M", "T", "W", "T", "F", "S", "S"];
+
+    return _withSleepGoal(
+      (goal) => CaffeineSleepBarsCard(
+        subtitle: "This week",
+        caffeineMg: StatisticsService.dailyCaffeine(
+          logs: coffeeLogs,
+          days: days,
+          now: now,
+        ),
+        sleepHours: sleep,
+        xLabels: [for (final d in days) letters[d.weekday - 1]],
+        tooltipLabels: [
+          for (final d in days)
+            "${_dayNames[d.weekday - 1]} ${d.day} "
+                "${_monthNames[d.month - 1].substring(0, 3)}",
+        ],
+        sleepGoalHours: goal,
+        stats: [
+          ChartStat("AVG CAFFEINE", "${avgMg.round()} mg/day"),
+          ChartStat(
+            "AVG SLEEP",
+            _hoursText(StatisticsService.averageOf(sleep)),
+            color: Colors.cyan,
+          ),
+        ],
+        message:
+            insight?.sentence ??
+            _notEnoughYet(sleep.whereType<double>().length),
+      ),
+    );
+  }
+
+  Widget _yearChart(
+    List<CaffeineLog> coffeeLogs,
+    List<SleepLog> sleepLogs,
+    DateTime now,
+  ) {
+    // Every day of this year so far, for the yearly averages and insight
+    final List<DateTime> yearDays = [
+      for (
+        DateTime d = DateTime(now.year, 1, 1);
+        !d.isAfter(now);
+        d = DateTime(d.year, d.month, d.day + 1)
+      )
+        d,
+    ];
+    final List<double?> yearSleep = StatisticsService.sleepByNight(
+      logs: sleepLogs,
+      days: yearDays,
+    );
+    final insight = StatisticsService.caffeineSleepInsight(
+      coffeeLogs: coffeeLogs,
+      sleepLogs: sleepLogs,
+      days: yearDays,
+    );
+    final double avgMg = StatisticsService.averagePerDay(
+      coffeeLogs.where((l) => l.consumedAt.year == now.year).toList(),
+    );
+
+    return _withSleepGoal(
+      (goal) => CaffeineSleepBarsCard(
+        subtitle: "${now.year}, month by month",
+        caffeineTitle: "Average caffeine per day",
+        sleepTitle: "Average sleep per night",
+        footnote:
+            "Each month shows its daily average. Empty months have no "
+            "logs yet. This shows a pattern, not proof.",
+        caffeineMg: StatisticsService.caffeineByMonth(
+          logs: coffeeLogs,
+          now: now,
+        ),
+        sleepHours: StatisticsService.sleepByMonth(logs: sleepLogs, now: now),
+        xLabels: const [
+          "J",
+          "F",
+          "M",
+          "A",
+          "M",
+          "J",
+          "J",
+          "A",
+          "S",
+          "O",
+          "N",
+          "D",
+        ],
+        tooltipLabels: _monthNames,
+        sleepGoalHours: goal,
+        stats: [
+          ChartStat("AVG CAFFEINE ${now.year}", "${avgMg.round()} mg/day"),
+          ChartStat(
+            "AVG SLEEP ${now.year}",
+            _hoursText(StatisticsService.averageOf(yearSleep)),
+            color: Colors.cyan,
+          ),
+        ],
+        message:
+            insight?.sentence ??
+            _notEnoughYet(yearSleep.whereType<double>().length),
+      ),
+    );
   }
 }
 

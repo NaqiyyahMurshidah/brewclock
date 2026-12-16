@@ -139,6 +139,7 @@ class TrackerScreen extends StatelessWidget {
                             future: SleepPredictionService.predictOnline(
                               coffeeLogs: todayLogs,
                               sleepGoalHours: 8, // score not shown here
+                              saveForDay: now, // save tonight's prediction
                             ),
                             initialData: SleepPredictionService.predict(
                               coffeeLogs: todayLogs,

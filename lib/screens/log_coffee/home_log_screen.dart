@@ -4,6 +4,7 @@ import '../../services/caffeine/caffeine_calculator.dart';
 import '../../models/coffee_log.dart';
 import '../log_coffee/done_log_screen.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class HomeLogCoffee extends StatefulWidget {
   const HomeLogCoffee({super.key});
@@ -22,8 +23,8 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
   final TextEditingController _customNameController = TextEditingController();
   final TextEditingController _customMgController = TextEditingController();
 
-  static const TextStyle _sectionStyle = TextStyle(
-    color: Colors.white,
+  static TextStyle get _sectionStyle => TextStyle(
+    color: AppColors.textPrimary,
     fontSize: 20,
     fontWeight: FontWeight.w600,
   );
@@ -55,12 +56,15 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
         (!_isCustom || _customValid);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Log Coffee", style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF1A1411),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
+          "Log Coffee",
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        backgroundColor: AppColors.background,
       ),
       body: SafeArea(
         child: ScrollConfiguration(
@@ -70,7 +74,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
             child: ListView(
               children: [
                 // Preparation
-                const Text("Preparation :", style: _sectionStyle),
+                Text("Preparation :", style: _sectionStyle),
                 const SizedBox(height: 12),
 
                 Row(
@@ -96,7 +100,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                 // Brand
                 if (selectedPrep != null) ...[
                   const SizedBox(height: 28),
-                  const Text("Brand :", style: _sectionStyle),
+                  Text("Brand :", style: _sectionStyle),
                   const SizedBox(height: 12),
 
                   ...[
@@ -134,9 +138,9 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                         : null,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     "Check the packaging, or enter your best estimate.",
-                    style: TextStyle(color: Colors.white54, fontSize: 13),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
                 ],
 
@@ -177,7 +181,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
 
                 // Time
                 const SizedBox(height: 24),
-                const Text("Time :", style: _sectionStyle),
+                Text("Time :", style: _sectionStyle),
                 const SizedBox(height: 12),
 
                 InkWell(
@@ -188,7 +192,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                     height: 65,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3A291F),
+                      color: AppColors.cardRaised,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -198,15 +202,15 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                           selectedTime == null
                               ? "Select time"
                               : selectedTime!.format(context),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.access_time,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 28,
                         ),
                       ],
@@ -241,14 +245,14 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 16),
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
+        labelStyle: TextStyle(color: AppColors.textSecondary),
         errorText: errorText,
         filled: true,
-        fillColor: const Color(0xFF3A291F),
+        fillColor: AppColors.cardRaised,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 18,
@@ -259,7 +263,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: Colors.white54),
+          borderSide: BorderSide(color: AppColors.textMuted),
         ),
       ),
     );

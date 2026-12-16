@@ -7,11 +7,12 @@ import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/sleep_firestore_service.dart';
 import '../../services/firestore/sleep_prediction_firestore_service.dart';
 import '../../widgets/profile/info_section.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class PrivacyDataScreen extends StatelessWidget {
   const PrivacyDataScreen({super.key});
 
-  static const Color _backgroundColor = Color(0xFF1A1411);
+  static Color get _backgroundColor => AppColors.background;
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +21,10 @@ class PrivacyDataScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _backgroundColor,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           "Privacy & Data",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
       ),
       body: SafeArea(
@@ -110,7 +111,7 @@ class _DataCountsCard extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF30261F),
+                    color: AppColors.card,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(
@@ -143,8 +144,8 @@ class _Count extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
@@ -152,7 +153,7 @@ class _Count extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(color: Color(0xFFB8A99C), fontSize: 12),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ),

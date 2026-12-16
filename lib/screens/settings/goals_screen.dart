@@ -6,6 +6,7 @@ import '../../widgets/settings/goals/goals_sum_card.dart';
 import '../../widgets/settings/goals/caff_limit_goal_card.dart';
 import '../../widgets/settings/goals/sleep_goal_card.dart';
 import '../../widgets/settings/goals/preferred_bedtime_card.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
@@ -15,13 +16,13 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
-  static const Color _backgroundColor = Color(0xFF1A1411);
+  static Color get _backgroundColor => AppColors.background;
 
-  static const Color _cardColor = Color(0xFF30261F);
+  static Color get _cardColor => AppColors.card;
 
-  static const Color _accentColor = Color(0xFFD8A15B);
+  static Color get _accentColor => AppColors.accent;
 
-  static const Color _secondaryText = Color(0xFFB8A99F);
+  static Color get _secondaryText => AppColors.textMuted;
 
   double _caffeineLimit = 400;
   int _sleepGoal = 8;
@@ -92,19 +93,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final TimeOfDay? selected = await showTimePicker(
       context: context,
       initialTime: _preferredBedtime,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: _accentColor,
-              onPrimary: _backgroundColor,
-              surface: _cardColor,
-              onSurface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (selected != null) {
@@ -168,18 +156,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
       appBar: AppBar(
         backgroundColor: _backgroundColor,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           'Caffeine & Sleep Goals',
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 21,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: _accentColor))
+          ? Center(child: CircularProgressIndicator(color: _accentColor))
           : SafeArea(
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(
@@ -188,7 +176,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
                   children: [
-                    const Text(
+                    Text(
                       'Set goals that fit your daily routine',
                       style: TextStyle(color: _secondaryText, fontSize: 14),
                     ),
@@ -202,10 +190,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
                     const SizedBox(height: 28),
 
-                    const Text(
+                    Text(
                       'Your Goals',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                       ),
@@ -249,7 +237,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         color: _cardColor,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.lightbulb_outline, color: _accentColor),
                           SizedBox(width: 12),
@@ -274,7 +262,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         onPressed: _isSaving ? null : _saveGoals,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _accentColor,
-                          foregroundColor: _backgroundColor,
+                          foregroundColor: AppColors.onAccent,
                           disabledBackgroundColor: _accentColor.withValues(
                             alpha: 0.5,
                           ),
@@ -284,12 +272,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           ),
                         ),
                         child: _isSaving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 23,
                                 height: 23,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: _backgroundColor,
+                                  color: AppColors.onAccent,
                                 ),
                               )
                             : const Text(

@@ -6,6 +6,7 @@ import '../../services/firestore/user_profile_service.dart';
 import '../../services/notifications/reminder_notification_service.dart';
 import '../../services/notifications/reminder_schedule.dart';
 import '../../widgets/profile/reminder_toggle_card.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -15,10 +16,10 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  static const Color _backgroundColor = Color(0xFF1A1411);
-  static const Color _cardColor = Color(0xFF30261F);
-  static const Color _accentColor = Color(0xFFD8B17B);
-  static const Color _secondaryText = Color(0xFFB8A99C);
+  static Color get _backgroundColor => AppColors.background;
+  static Color get _cardColor => AppColors.card;
+  static Color get _accentColor => AppColors.accent;
+  static Color get _secondaryText => AppColors.textMuted;
 
   ReminderSettings _settings = ReminderSettings.defaults;
   int _bedtime = 1380;
@@ -89,19 +90,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         hour: currentMinute ~/ 60,
         minute: currentMinute % 60,
       ),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: _accentColor,
-              onPrimary: _backgroundColor,
-              surface: _cardColor,
-              onSurface: Colors.white,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     return selected == null ? null : selected.hour * 60 + selected.minute;
@@ -166,18 +154,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         backgroundColor: _backgroundColor,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           'Notifications',
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 21,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: _accentColor))
+          ? Center(child: CircularProgressIndicator(color: _accentColor))
           : SafeArea(
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(
@@ -186,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
                   children: [
-                    const Text(
+                    Text(
                       'Gentle daily reminders built around your bedtime',
                       style: TextStyle(color: _secondaryText, fontSize: 14),
                     ),
@@ -212,12 +200,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       options: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Skipped on days you have already logged your '
                             'sleep. Used to compare your real sleep with the '
                             'prediction.',
                             style: TextStyle(
-                              color: Color(0xFFB8A99C),
+                              color: AppColors.textMuted,
                               fontSize: 12,
                               height: 1.4,
                             ),
@@ -232,7 +220,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: _accentColor,
-                              side: const BorderSide(color: _accentColor),
+                              side: BorderSide(color: _accentColor),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                               ),
@@ -315,7 +303,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _accentColor,
-                            side: const BorderSide(color: _accentColor),
+                            side: BorderSide(color: _accentColor),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -334,10 +322,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.lightbulb_outline,
-                            color: _accentColor,
-                          ),
+                          Icon(Icons.lightbulb_outline, color: _accentColor),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -345,7 +330,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               '${(caffeineRemainingFraction(_settings.caffeineCutoffHours.toDouble()) * 100).round()}% '
                               'of a coffee had ${_settings.caffeineCutoffHours} '
                               'hours before bed is still active at bedtime.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _secondaryText,
                                 fontSize: 13,
                               ),
@@ -363,7 +348,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         onPressed: _isSaving ? null : _save,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _accentColor,
-                          foregroundColor: _backgroundColor,
+                          foregroundColor: AppColors.onAccent,
                           disabledBackgroundColor: _accentColor.withValues(
                             alpha: 0.5,
                           ),
@@ -373,12 +358,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                         ),
                         child: _isSaving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 23,
                                 height: 23,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: _backgroundColor,
+                                  color: AppColors.onAccent,
                                 ),
                               )
                             : const Text(
@@ -418,7 +403,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.nightlight_round, color: _accentColor),
+              Icon(Icons.nightlight_round, color: _accentColor),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -426,14 +411,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   children: [
                     Text(
                       'Bedtime ${formatMinuteOfDay(bedtime)}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Change it in Caffeine & Sleep Goals. Reminders move '
                       'with it.',
                       style: TextStyle(color: _secondaryText, fontSize: 13),

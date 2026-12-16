@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileStatCard extends StatelessWidget {
   final String title;
@@ -12,7 +13,7 @@ class ProfileStatCard extends StatelessWidget {
       height: 115,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -23,8 +24,8 @@ class ProfileStatCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFFB8A99C),
+            style: TextStyle(
+              color: AppColors.textMuted,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -37,8 +38,8 @@ class ProfileStatCard extends StatelessWidget {
             child: Text(
               value,
               maxLines: 1,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),

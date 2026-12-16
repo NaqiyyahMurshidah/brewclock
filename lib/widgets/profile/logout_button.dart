@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class LogoutButton extends StatelessWidget {
   const LogoutButton({super.key});
 
-  static const Color logoutColor = Color(0xFFE65A4F);
+  static Color get logoutColor => AppColors.danger;
 
   @override
   Widget build(BuildContext context) {
@@ -13,8 +14,8 @@ class LogoutButton extends StatelessWidget {
       height: 60,
       child: OutlinedButton.icon(
         onPressed: () => _showLogoutDialog(context),
-        icon: const Icon(Icons.logout_rounded, color: logoutColor),
-        label: const Text(
+        icon: Icon(Icons.logout_rounded, color: logoutColor),
+        label: Text(
           'Log Out',
           style: TextStyle(
             color: logoutColor,
@@ -23,7 +24,7 @@ class LogoutButton extends StatelessWidget {
           ),
         ),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: logoutColor, width: 1.2),
+          side: BorderSide(color: logoutColor, width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -37,36 +38,36 @@ class LogoutButton extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF30261F),
+          backgroundColor: AppColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: const Text(
+          title: Text(
             'Log out?',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          content: const Text(
+          content: Text(
             'Are you sure you want to log out of BrewClock?',
-            style: TextStyle(color: Color(0xFFB8A99C)),
+            style: TextStyle(color: AppColors.textMuted),
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text(
+              child: Text(
                 'Cancel',
-                style: TextStyle(color: Color(0xFFB8A99C)),
+                style: TextStyle(color: AppColors.textMuted),
               ),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text(
-                'Log Out',
-                style: TextStyle(color: logoutColor),
-              ),
+              child: Text('Log Out', style: TextStyle(color: logoutColor)),
             ),
           ],
         );

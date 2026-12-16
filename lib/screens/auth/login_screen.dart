@@ -3,6 +3,7 @@ import '../../widgets/auth/auth_card.dart';
 import 'signup_screen.dart';
 import '../../services/firestore/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -138,9 +139,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 7),
 
-                    const Text(
+                    Text(
                       "Sign in to continue your journey",
-                      style: TextStyle(color: Colors.white60, fontSize: 14),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
                     ),
 
                     const SizedBox(height: 30),
@@ -173,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           _hidePassword
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
-                          color: Colors.white70,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -205,7 +209,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Password reset email sent. Check your inbox and spam folder."),
+                                content: Text(
+                                  "Password reset email sent. Check your inbox and spam folder.",
+                                ),
                               ),
                             );
                           } on FirebaseAuthException catch (error) {
@@ -220,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             );
                           }
                         },
-                        child: const Text(
+                        child: Text(
                           "Forgot password?",
                           style: TextStyle(color: authAccent),
                         ),
@@ -237,17 +243,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 24),
 
-                    const Row(
+                    Row(
                       children: [
-                        Expanded(child: Divider(color: Colors.white24)),
+                        Expanded(child: Divider(color: AppColors.faint(.24))),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 15),
                           child: Text(
                             "or",
-                            style: TextStyle(color: Colors.white60),
+                            style: TextStyle(color: AppColors.textSecondary),
                           ),
                         ),
-                        Expanded(child: Divider(color: Colors.white24)),
+                        Expanded(child: Divider(color: AppColors.faint(.24))),
                       ],
                     ),
 
@@ -260,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: () {
                           // Google sign-in later.
                         },
-                        icon: const Text(
+                        icon: Text(
                           "G",
                           style: TextStyle(
                             color: authAccent,
@@ -270,8 +276,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         label: const Text("Continue with Google"),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: authAccent),
+                          foregroundColor: AppColors.textPrimary,
+                          side: BorderSide(color: authAccent),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
@@ -284,13 +290,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           "Don’t have an account?",
-                          style: TextStyle(color: Colors.white70),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                         TextButton(
                           onPressed: _openSignUp,
-                          child: const Text(
+                          child: Text(
                             "Sign Up",
                             style: TextStyle(
                               color: authAccent,

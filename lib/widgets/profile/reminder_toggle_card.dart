@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// A reminder row on the Notifications screen: icon, title, when it fires,
 /// an on/off switch, and extra options shown while it is on.
@@ -20,10 +21,10 @@ class ReminderToggleCard extends StatelessWidget {
     this.options,
   });
 
-  static const Color cardColor = Color(0xFF30261F);
-  static const Color accentColor = Color(0xFFD8B17B);
-  static const Color secondaryText = Color(0xFFB8A99C);
-  static const Color backgroundColor = Color(0xFF1A1411);
+  static Color get cardColor => AppColors.card;
+  static Color get accentColor => AppColors.accent;
+  static Color get secondaryText => AppColors.textMuted;
+  static Color get backgroundColor => AppColors.background;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +47,8 @@ class ReminderToggleCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -55,10 +56,7 @@ class ReminderToggleCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: secondaryText,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: secondaryText, fontSize: 13),
                     ),
                   ],
                 ),
@@ -122,7 +120,7 @@ class ReminderChoiceChips<T> extends StatelessWidget {
             labelStyle: TextStyle(
               color: option == selected
                   ? ReminderToggleCard.backgroundColor
-                  : Colors.white,
+                  : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

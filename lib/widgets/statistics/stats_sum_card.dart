@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class StatsSumCard extends StatelessWidget {
   final int avgCaffeine; //caffeine amount in the body
@@ -21,7 +22,7 @@ class StatsSumCard extends StatelessWidget {
             child: _sumbox(title: "AVG CAFFEINE", value: "$avgCaffeine mg"),
           ),
           const SizedBox(width: 17),
-           Expanded(
+          Expanded(
             child: _sumbox(title: "AVG SLEEP SCORE", value: "$avgSleepScore"),
           ),
         ],
@@ -34,7 +35,7 @@ class StatsSumCard extends StatelessWidget {
       height: 80,
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -44,22 +45,21 @@ class StatsSumCard extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: Colors.white70,
+              color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
 
           const SizedBox(height: 3),
 
-            Text(
+          Text(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 20,
             ),
           ),
-
         ],
       ),
     );

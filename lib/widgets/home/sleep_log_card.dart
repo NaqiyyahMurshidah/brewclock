@@ -10,6 +10,7 @@ import '../../services/notifications/reminder_notification_service.dart';
 import '../../services/sleep/sleep_check_in.dart';
 import '../../services/sleep/sleep_comparison.dart';
 import '../../services/sleep/sleep_prediction_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SleepLogCard extends StatefulWidget {
   final TimeOfDay? initialBedtime;
@@ -124,16 +125,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
           padding: const EdgeInsets.all(18),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: const Color(0xFF30261F),
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.bedtime_rounded,
-                color: Color(0xFFD8A15B),
-                size: 32,
-              ),
+              Icon(Icons.bedtime_rounded, color: AppColors.accent, size: 32),
 
               const SizedBox(width: 14),
 
@@ -141,10 +138,10 @@ class _SleepLogCardState extends State<SleepLogCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "Last Night's Sleep",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -158,8 +155,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
                           : "${_formatTime(displayBedtime!)} – "
                                 "${_formatTime(displayWakeup!)} • "
                                 "${_formatDuration(displayDuration!)}",
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 13,
                       ),
                     ),
@@ -170,8 +167,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
               OutlinedButton(
                 onPressed: () => _timeLog(lastNight: latestLog),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFD8A15B),
-                  side: const BorderSide(color: Color(0xFFD8A15B)),
+                  foregroundColor: AppColors.accent,
+                  side: BorderSide(color: AppColors.accent),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -218,8 +215,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
             return Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
-              decoration: const BoxDecoration(
-                color: Color(0xFF2B1F19),
+              decoration: BoxDecoration(
+                color: AppColors.elevated,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
               ),
 
@@ -231,7 +228,7 @@ class _SleepLogCardState extends State<SleepLogCard> {
                     width: 45,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: Colors.white38,
+                      color: AppColors.textMuted,
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
@@ -245,7 +242,7 @@ class _SleepLogCardState extends State<SleepLogCard> {
                           morning ? "Good morning! ☀️" : "Last Night's Sleep",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
@@ -256,7 +253,7 @@ class _SleepLogCardState extends State<SleepLogCard> {
                         onPressed: () {
                           Navigator.pop(sheetContext);
                         },
-                        icon: const Icon(Icons.close, color: Colors.white),
+                        icon: Icon(Icons.close, color: AppColors.textPrimary),
                       ),
                     ],
                   ),
@@ -267,7 +264,10 @@ class _SleepLogCardState extends State<SleepLogCard> {
                               "Check the times, then tap Save."
                         : "Click to enter last night's sleep time",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
 
                   const SizedBox(height: 25),
@@ -328,16 +328,19 @@ class _SleepLogCardState extends State<SleepLogCard> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B2A20),
+                      color: AppColors.cardRaised,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF6A4A37)),
+                      border: Border.all(color: AppColors.border),
                     ),
 
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           "Sleep Duration",
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
                         ),
 
                         const SizedBox(height: 8),
@@ -346,8 +349,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
                           duration == null
                               ? "No Data"
                               : _formatDuration(duration),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 25,
                             fontWeight: FontWeight.bold,
                           ),
@@ -424,12 +427,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
                             },
 
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFD8A15B),
-                        disabledForegroundColor: Colors.white30,
+                        foregroundColor: AppColors.accent,
+                        disabledForegroundColor: AppColors.faint(.30),
                         side: BorderSide(
                           color: duration == null
-                              ? Colors.white24
-                              : const Color(0xFFD8A15B),
+                              ? AppColors.faint(.24)
+                              : AppColors.accent,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
@@ -567,7 +570,7 @@ class _TimeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF3B2A20),
+      color: AppColors.cardRaised,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -576,11 +579,11 @@ class _TimeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF6A4A37)),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
-              Icon(icon, color: const Color(0xFFD8A15B), size: 28),
+              Icon(icon, color: AppColors.accent, size: 28),
 
               const SizedBox(width: 10),
 
@@ -590,8 +593,8 @@ class _TimeCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -600,8 +603,8 @@ class _TimeCard extends StatelessWidget {
 
                     Text(
                       time == null ? "Select" : time!.format(context),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -610,7 +613,7 @@ class _TimeCard extends StatelessWidget {
                 ),
               ),
 
-              const Icon(Icons.chevron_right, color: Colors.white70),
+              Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
         ),

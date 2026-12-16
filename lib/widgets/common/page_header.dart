@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class PageHeader extends StatelessWidget {
   final String label;
@@ -23,17 +24,17 @@ class PageHeader extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(
-              color: Color(0xFF3A291F),
+            decoration: BoxDecoration(
+              color: AppColors.cardRaised,
               shape: BoxShape.circle,
             ),
             child: IconButton(
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new,
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 size: 18,
               ),
             ),
@@ -47,8 +48,8 @@ class PageHeader extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white60,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
                   fontSize: 16,
                   letterSpacing: 2,
                 ),
@@ -58,8 +59,8 @@ class PageHeader extends StatelessWidget {
 
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -68,7 +69,7 @@ class PageHeader extends StatelessWidget {
           ),
         ),
 
-        Icon(icon, color: Colors.white, size: 60),
+        Icon(icon, color: AppColors.textPrimary, size: 60),
       ],
     );
   }

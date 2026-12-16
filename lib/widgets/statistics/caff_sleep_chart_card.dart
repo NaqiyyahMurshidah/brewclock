@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// A shaded stretch on the x-axis (e.g. sleep on the Today chart).
 /// [planned] = tonight's bedtime (lighter), not a logged sleep.
@@ -65,7 +66,7 @@ class CaffSleepChartCard extends StatelessWidget {
     this.summary,
   });
 
-  static const Color _gold = Color(0xFFD8B17B);
+  static Color get _gold => AppColors.accent;
 
   /// Right axis goes 0–12 hours.
   static const double maxSleepHours = 12;
@@ -90,16 +91,16 @@ class CaffSleepChartCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Caffeine vs Sleep",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -110,7 +111,7 @@ class CaffSleepChartCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 subtitle!,
-                style: const TextStyle(color: Colors.white54, fontSize: 13),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ),
 
@@ -126,11 +127,11 @@ class CaffSleepChartCard extends StatelessWidget {
           SizedBox(height: 220, child: LineChart(_chartData())),
 
           if (noData)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 "No coffee or sleep logged in this period yet.",
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
               ),
             ),
 
@@ -144,7 +145,7 @@ class CaffSleepChartCard extends StatelessWidget {
             children: [
               _ChartLegend(color: _gold, label: caffeineLabel),
               if (_hasSleepLine)
-                const _ChartLegend(color: Colors.cyan, label: "Sleep (hours)"),
+                _ChartLegend(color: AppColors.sleep, label: "Sleep (hours)"),
               if (bands.any((b) => !b.planned))
                 const _BandLegend(alpha: .35, label: "Sleep"),
               if (bands.any((b) => b.planned))
@@ -216,7 +217,7 @@ class CaffSleepChartCard extends StatelessWidget {
             sleepHours!,
             (hours) => math.min(hours, maxSleepHours) / maxSleepHours * topY,
           ),
-          Colors.cyan,
+          AppColors.sleep,
         ),
     ];
 
@@ -229,11 +230,11 @@ class CaffSleepChartCard extends StatelessWidget {
       borderData: FlBorderData(
         show: true,
         border: Border(
-          left: const BorderSide(color: _gold, width: 2),
+          left: BorderSide(color: _gold, width: 2),
           right: _hasSleepLine
-              ? const BorderSide(color: Colors.cyan, width: 2)
+              ? BorderSide(color: AppColors.sleep, width: 2)
               : BorderSide.none,
-          bottom: const BorderSide(color: _gold, width: 2),
+          bottom: BorderSide(color: _gold, width: 2),
           top: BorderSide.none,
         ),
       ),
@@ -246,7 +247,9 @@ class CaffSleepChartCard extends StatelessWidget {
             VerticalRangeAnnotation(
               x1: band.startX,
               x2: band.endX,
-              color: Colors.cyan.withValues(alpha: band.planned ? .10 : .22),
+              color: AppColors.sleep.withValues(
+                alpha: band.planned ? .10 : .22,
+              ),
             ),
         ],
       ),
@@ -256,13 +259,13 @@ class CaffSleepChartCard extends StatelessWidget {
           if (nowX != null)
             VerticalLine(
               x: nowX!,
-              color: Colors.white38,
+              color: AppColors.textMuted,
               strokeWidth: 1,
               dashArray: [4, 4],
               label: VerticalLineLabel(
                 show: true,
                 alignment: Alignment.topRight,
-                style: const TextStyle(color: Colors.white70, fontSize: 10),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
                 labelResolver: (_) => "Now",
               ),
             ),
@@ -276,12 +279,12 @@ class CaffSleepChartCard extends StatelessWidget {
         horizontalInterval: topY / 4,
         verticalInterval: gridEvery,
         getDrawingHorizontalLine: (value) => FlLine(
-          color: Colors.white.withValues(alpha: .08),
+          color: AppColors.faint(.08),
           strokeWidth: 1,
           dashArray: [5, 5],
         ),
         getDrawingVerticalLine: (value) => FlLine(
-          color: Colors.white.withValues(alpha: .05),
+          color: AppColors.faint(.05),
           strokeWidth: 1,
           dashArray: [5, 5],
         ),
@@ -298,7 +301,7 @@ class CaffSleepChartCard extends StatelessWidget {
             reservedSize: 30,
             getTitlesWidget: (value, meta) => Text(
               "${(value / topY * maxSleepHours).round()}h",
-              style: const TextStyle(color: Colors.cyan, fontSize: 10),
+              style: TextStyle(color: AppColors.sleep, fontSize: 10),
             ),
           ),
         ),
@@ -311,7 +314,7 @@ class CaffSleepChartCard extends StatelessWidget {
             reservedSize: 34,
             getTitlesWidget: (value, meta) => Text(
               value.round().toString(),
-              style: const TextStyle(color: _gold, fontSize: 10),
+              style: TextStyle(color: _gold, fontSize: 10),
             ),
           ),
         ),
@@ -335,7 +338,7 @@ class CaffSleepChartCard extends StatelessWidget {
                 fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                 child: Text(
                   xLabels[index],
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 10),
                 ),
               );
             },
@@ -363,7 +366,7 @@ class _BandLegend extends StatelessWidget {
           width: 16,
           height: 12,
           decoration: BoxDecoration(
-            color: Colors.cyan.withValues(alpha: alpha),
+            color: AppColors.sleep.withValues(alpha: alpha),
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -371,8 +374,8 @@ class _BandLegend extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: const TextStyle(
-              color: Colors.cyan,
+            style: TextStyle(
+              color: AppColors.sleep,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -404,7 +407,7 @@ class _ChartLegend extends StatelessWidget {
                 width: 9,
                 height: 9,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF30261F),
+                  color: AppColors.card,
                   shape: BoxShape.circle,
                   border: Border.all(color: color, width: 3),
                 ),

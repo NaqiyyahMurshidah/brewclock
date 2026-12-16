@@ -14,6 +14,7 @@ import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/user_profile_service.dart';
 import '../../services/sleep/sleep_prediction_service.dart';
 import '../../services/statistics_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class TrackerScreen extends StatelessWidget {
   const TrackerScreen({super.key});
@@ -27,20 +28,20 @@ class TrackerScreen extends StatelessWidget {
       builder: (context, coffeeSnapshot) {
         // While Firestore is loading
         if (coffeeSnapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
         // If Firestore has an error
         if (coffeeSnapshot.hasError) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: Center(
               child: Text(
                 "Failed to load coffee logs",
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
             ),
           );
@@ -68,7 +69,7 @@ class TrackerScreen extends StatelessWidget {
             final int caffeineLimit = limitSnapshot.data ?? 400;
 
             return Scaffold(
-              backgroundColor: const Color(0xFF1A1411),
+              backgroundColor: AppColors.background,
 
               body: SafeArea(
                 child: ScrollConfiguration(

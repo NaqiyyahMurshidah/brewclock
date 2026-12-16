@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../navigation/main_navigation.dart';
 import 'login_screen.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -14,8 +15,8 @@ class AuthGate extends StatelessWidget {
 
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
 
             body: Center(child: CircularProgressIndicator()),
           );

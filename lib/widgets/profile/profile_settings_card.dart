@@ -1,5 +1,6 @@
 import 'package:brewclock/widgets/profile/profile_settings_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileSettingsCard extends StatelessWidget {
   final VoidCallback? onGoalsTap;
@@ -29,7 +30,7 @@ class ProfileSettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(22),
       ),
       child: showHelpOnly ? _buildHelpTile() : _buildSettingsTiles(),
@@ -91,12 +92,12 @@ class _SettingsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 70,
       endIndent: 20,
-      color: Color(0xFF4A3B31),
+      color: AppColors.border,
     );
   }
 }

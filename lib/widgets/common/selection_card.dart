@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SelectionCard extends StatelessWidget {
   final String? label;
@@ -24,8 +25,8 @@ class SelectionCard extends StatelessWidget {
 
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        splashColor: Colors.white24,
-        highlightColor: Colors.white10,
+        splashColor: AppColors.faint(.24),
+        highlightColor: AppColors.faint(.10),
         onTap: onTap,
 
         child: AnimatedContainer(
@@ -33,11 +34,11 @@ class SelectionCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
 
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFD8B17B) : const Color(0xFF3A291F),
+            color: selected ? AppColors.accent : AppColors.cardRaised,
             borderRadius: BorderRadius.circular(20),
 
             border: Border.all(
-              color: selected ? const Color(0xFFD8B17B) : Colors.transparent,
+              color: selected ? AppColors.accent : Colors.transparent,
               width: 2,
             ),
           ),
@@ -48,36 +49,39 @@ class SelectionCard extends StatelessWidget {
               Text(
                 "$label",
                 style: TextStyle(
-                  color: selected ? const Color(0xFF1A1411) : Colors.white,
+                  color: selected ? AppColors.onAccent : AppColors.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              //only show if value exist 
-
+              //only show if value exist
               if (value != null) ...[
-              // const SizedBox(height: 2),
-              Row(
-                children: [
-                  Text(
-                    "$value ",
-                    style: TextStyle(
-                      color: selected ? Colors.black87 : Colors.white70,
-                      fontSize: 14,
+                // const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Text(
+                      "$value ",
+                      style: TextStyle(
+                        color: selected
+                            ? AppColors.onAccent
+                            : AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                   const SizedBox(width: 2),
-                  Text(
-                    "$unit",
-                    style: TextStyle(
-                      color: selected ? Colors.black87 : Colors.white70,
-                      fontSize: 14,
+                    const SizedBox(width: 2),
+                    Text(
+                      "$unit",
+                      style: TextStyle(
+                        color: selected
+                            ? AppColors.onAccent
+                            : AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              ]
+                  ],
+                ),
+              ],
             ],
           ),
         ),

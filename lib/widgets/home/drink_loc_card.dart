@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../screens/log_coffee/cafe_log_screen.dart';
 import '../../screens/log_coffee/home_log_screen.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class DrinkLocation extends StatefulWidget {
   const DrinkLocation({super.key});
@@ -45,14 +46,14 @@ class _DrinkLocationState extends State<DrinkLocation> {
                 child: Ink(
                   height: 80,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF30261F),
+                    color: AppColors.card,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       "Home",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 30,
                       ),
@@ -89,14 +90,14 @@ class _DrinkLocationState extends State<DrinkLocation> {
                 child: Ink(
                   height: 80,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF30261F),
+                    color: AppColors.card,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       "Cafe",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 30,
                       ),

@@ -3,6 +3,7 @@ import '../../widgets/auth/auth_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/firestore/auth_service.dart';
 import '../../services/firestore/user_firestore_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -176,7 +177,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       appBar: AppBar(
         backgroundColor: authBackground,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
         child: Center(
@@ -192,10 +193,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 28),
 
-                    const Text(
+                    Text(
                       "Create your account",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 27,
                         fontWeight: FontWeight.bold,
                       ),
@@ -203,10 +204,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 7),
 
-                    const Text(
+                    Text(
                       "Start balancing your caffeine and sleep",
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white60, fontSize: 14),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
                     ),
 
                     const SizedBox(height: 28),
@@ -249,7 +253,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           _hidePassword
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
-                          color: Colors.white70,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -273,7 +277,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           _hideConfirmPassword
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
-                          color: Colors.white70,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -286,19 +290,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         Checkbox(
                           value: _agreedToTerms,
                           activeColor: authAccent,
-                          checkColor: authBackground,
-                          side: const BorderSide(color: Colors.white60),
+                          checkColor: AppColors.onAccent,
+                          side: BorderSide(color: AppColors.textSecondary),
                           onChanged: (value) {
                             setState(() {
                               _agreedToTerms = value ?? false;
                             });
                           },
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             "I agree to the Terms & Privacy Policy",
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
                           ),
@@ -319,15 +323,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           "Already have an account?",
-                          style: TextStyle(color: Colors.white70),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                         TextButton(
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          child: const Text(
+                          child: Text(
                             "Log In",
                             style: TextStyle(
                               color: authAccent,

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../services/sleep/sleep_predictor.dart';
 import '../../widgets/profile/info_section.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key});
 
-  static const Color _backgroundColor = Color(0xFF1A1411);
+  static Color get _backgroundColor => AppColors.background;
 
   // From the model's test results (ml/brewclock_model.json)
   static final int _errorMinutes = (SleepPredictor.maeHours * 60).round();
@@ -58,20 +59,20 @@ class HelpAboutScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _backgroundColor,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           "Help & About",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           children: [
-            const Text(
+            Text(
               "Frequently asked questions",
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -81,7 +82,7 @@ class HelpAboutScreen extends StatelessWidget {
 
             // Material (not Container) so the tap ripple shows on the card
             Material(
-              color: const Color(0xFF30261F),
+              color: AppColors.card,
               borderRadius: BorderRadius.circular(22),
               clipBehavior: Clip.antiAlias,
               child: Theme(
@@ -95,14 +96,14 @@ class HelpAboutScreen extends StatelessWidget {
                       ExpansionTile(
                         title: Text(
                           question,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        iconColor: const Color(0xFFD8B17B),
-                        collapsedIconColor: Colors.white70,
+                        iconColor: AppColors.accent,
+                        collapsedIconColor: AppColors.textSecondary,
                         childrenPadding: const EdgeInsets.fromLTRB(
                           16,
                           0,
@@ -113,8 +114,8 @@ class HelpAboutScreen extends StatelessWidget {
                         children: [
                           Text(
                             answer,
-                            style: const TextStyle(
-                              color: Color(0xFFB8A99C),
+                            style: TextStyle(
+                              color: AppColors.textMuted,
                               fontSize: 14,
                               height: 1.4,
                             ),

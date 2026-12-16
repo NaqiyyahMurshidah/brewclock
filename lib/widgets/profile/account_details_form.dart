@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
-const Color _cardColor = Color(0xFF30261F);
-const Color _accentColor = Color(0xFFD8B17B);
-const Color _backgroundColor = Color(0xFF1A1411);
+Color get _cardColor => AppColors.card;
+Color get _accentColor => AppColors.accent;
 
 /// Name (editable), email (read only) and a password reset button.
 class AccountDetailsForm extends StatefulWidget {
@@ -73,7 +73,7 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
   InputDecoration _decoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white60),
+      labelStyle: TextStyle(color: AppColors.textSecondary),
       filled: true,
       fillColor: _cardColor,
       border: OutlineInputBorder(
@@ -82,7 +82,7 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: _accentColor, width: 2),
+        borderSide: BorderSide(color: _accentColor, width: 2),
       ),
     );
   }
@@ -97,7 +97,7 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
           TextFormField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
             cursorColor: _accentColor,
             decoration: _decoration("Name"),
             validator: (value) => value == null || value.trim().isEmpty
@@ -111,7 +111,7 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
           TextFormField(
             initialValue: widget.email,
             enabled: false,
-            style: const TextStyle(color: Colors.white54, fontSize: 16),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 16),
             decoration: _decoration("Email"),
           ),
 
@@ -126,13 +126,13 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
                     onPressed: _sendingReset ? null : _resetPassword,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _accentColor,
-                      side: const BorderSide(color: _accentColor),
+                      side: BorderSide(color: _accentColor),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: _sendingReset
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
@@ -152,7 +152,7 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
                     onPressed: _savingName ? null : _saveName,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _accentColor,
-                      foregroundColor: _backgroundColor,
+                      foregroundColor: AppColors.onAccent,
                       disabledBackgroundColor: _accentColor.withValues(
                         alpha: 0.5,
                       ),
@@ -162,12 +162,12 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
                       ),
                     ),
                     child: _savingName
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: _backgroundColor,
+                              color: AppColors.onAccent,
                             ),
                           )
                         : const Text(
@@ -182,9 +182,9 @@ class _AccountDetailsFormState extends State<AccountDetailsForm> {
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             "Change Password sends a reset link to your email.",
-            style: TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ),

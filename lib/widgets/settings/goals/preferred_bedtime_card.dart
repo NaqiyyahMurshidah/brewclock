@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class PreferredBedtimeCard extends StatelessWidget {
   final TimeOfDay bedtime;
@@ -10,9 +11,9 @@ class PreferredBedtimeCard extends StatelessWidget {
     required this.onTap,
   });
 
-  static const Color _cardColor = Color(0xFF30261F);
-  static const Color _accentColor = Color(0xFFD8A15B);
-  static const Color _secondaryText = Color(0xFFB8A99F);
+  static Color get _cardColor => AppColors.card;
+  static Color get _accentColor => AppColors.accent;
+  static Color get _secondaryText => AppColors.textMuted;
 
   String _formatTime(TimeOfDay time) {
     final int hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
@@ -49,17 +50,17 @@ class PreferredBedtimeCard extends StatelessWidget {
                   //   color: _accentColor.withValues(alpha: 0.35),
                   // ),
                 ),
-                child: const Icon(Icons.nightlight_round, color: _accentColor),
+                child: Icon(Icons.nightlight_round, color: _accentColor),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Preferred Bedtime',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,20 +79,20 @@ class PreferredBedtimeCard extends StatelessWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF49382E),
+                  color: AppColors.cardRaised,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   _formatTime(bedtime),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               const SizedBox(width: 5),
-              const Icon(Icons.chevron_right, color: _accentColor),
+              Icon(Icons.chevron_right, color: _accentColor),
             ],
           ),
         ),

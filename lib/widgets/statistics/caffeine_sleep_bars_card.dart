@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import 'chart_summary.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// "Caffeine vs Sleep" for Weekly and Monthly: two simple bar charts, one
 /// above the other, sharing the same days/months.
@@ -43,9 +44,9 @@ class CaffeineSleepBarsCard extends StatelessWidget {
         "This shows a pattern, not proof: other things affect sleep too.",
   });
 
-  static const Color _card = Color(0xFF30261F);
-  static const Color _gold = Color(0xFFD8B17B);
-  static const Color _muted = Color(0xFFB8A99C);
+  static Color get _card => AppColors.card;
+  static Color get _gold => AppColors.accent;
+  static Color get _muted => AppColors.textMuted;
 
   /// Top of the caffeine scale: at least 200 mg, next 100 above the peak.
   static double caffeineAxisMax(List<double?> values) {
@@ -76,10 +77,10 @@ class CaffeineSleepBarsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Caffeine vs Sleep",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -88,7 +89,7 @@ class CaffeineSleepBarsCard extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               subtitle,
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
             ),
           ),
 
@@ -113,12 +114,12 @@ class CaffeineSleepBarsCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          _PanelTitle(color: Colors.cyan, text: sleepTitle),
+          _PanelTitle(color: AppColors.sleep, text: sleepTitle),
           SizedBox(
             height: 140,
             child: _bars(
               values: sleepHours,
-              color: Colors.cyan,
+              color: AppColors.sleep,
               maxY: sleepAxisMax(sleepHours, sleepGoalHours),
               axisLabel: (v) => "${v.round()}h",
               tooltip: (i, v) => "${tooltipLabels[i]} night\n${hoursText(v)}",
@@ -131,7 +132,7 @@ class CaffeineSleepBarsCard extends StatelessWidget {
 
           Text(
             footnote,
-            style: const TextStyle(color: _muted, fontSize: 12, height: 1.4),
+            style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
           ),
         ],
       ),
@@ -156,16 +157,14 @@ class CaffeineSleepBarsCard extends StatelessWidget {
         alignment: BarChartAlignment.spaceAround,
         borderData: FlBorderData(
           show: true,
-          border: Border(
-            bottom: BorderSide(color: Colors.white.withValues(alpha: .15)),
-          ),
+          border: Border(bottom: BorderSide(color: AppColors.faint(.15))),
         ),
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
           horizontalInterval: maxY / 2,
           getDrawingHorizontalLine: (value) => FlLine(
-            color: Colors.white.withValues(alpha: .07),
+            color: AppColors.faint(.07),
             strokeWidth: 1,
             dashArray: [5, 5],
           ),
@@ -177,13 +176,16 @@ class CaffeineSleepBarsCard extends StatelessWidget {
             if (goal != null)
               HorizontalLine(
                 y: goal,
-                color: Colors.white54,
+                color: AppColors.textMuted,
                 strokeWidth: 1,
                 dashArray: [5, 4],
                 label: HorizontalLineLabel(
                   show: true,
                   alignment: Alignment.topRight,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                  ),
                   labelResolver: (_) => "Goal ${hoursText(goal)}",
                 ),
               ),
@@ -204,7 +206,7 @@ class CaffeineSleepBarsCard extends StatelessWidget {
               reservedSize: 34,
               getTitlesWidget: (value, meta) => Text(
                 axisLabel(value),
-                style: const TextStyle(color: _muted, fontSize: 10),
+                style: TextStyle(color: _muted, fontSize: 10),
               ),
             ),
           ),
@@ -222,7 +224,7 @@ class CaffeineSleepBarsCard extends StatelessWidget {
                   space: 6,
                   child: Text(
                     xLabels[i],
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
                 );
               },
@@ -233,13 +235,13 @@ class CaffeineSleepBarsCard extends StatelessWidget {
         // Tap a bar: "Tue 15 Dec · 210 mg"
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
-            getTooltipColor: (_) => const Color(0xFF3A291F),
+            getTooltipColor: (_) => AppColors.cardRaised,
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               final double? v = values[group.x];
               if (v == null) return null;
               return BarTooltipItem(
                 tooltip(group.x, v),
-                const TextStyle(color: Colors.white, fontSize: 12),
+                TextStyle(color: AppColors.textPrimary, fontSize: 12),
               );
             },
           ),

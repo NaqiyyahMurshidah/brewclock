@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/sleep/sleep_comparison.dart';
 import '../../services/sleep/sleep_predictor.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// "Prediction vs Actual": the model's predicted sleep next to the sleep the
 /// user logged, for each night, plus how far off the model is on average.
@@ -17,10 +18,10 @@ class PredictionAccuracyCard extends StatelessWidget {
     this.maxNights = 7,
   });
 
-  static const Color _card = Color(0xFF30261F);
-  static const Color _box = Color(0xFF3A291F);
-  static const Color _gold = Color(0xFFD8B17B);
-  static const Color _muted = Color(0xFFB8A99C);
+  static Color get _card => AppColors.card;
+  static Color get _box => AppColors.cardRaised;
+  static Color get _gold => AppColors.accent;
+  static Color get _muted => AppColors.textMuted;
 
   // The model's own error on its test data (MAE), e.g. 28 min
   static final int _modelErrorMinutes = (SleepPredictor.maeHours * 60).round();
@@ -39,13 +40,13 @@ class PredictionAccuracyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: Text(
                   "Prediction vs Actual",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -66,12 +67,12 @@ class PredictionAccuracyCard extends StatelessWidget {
                   : "Log what time you went to bed and woke up each morning "
                         "on the Home screen to see how close the prediction "
                         "was.",
-              style: const TextStyle(color: _muted, fontSize: 14, height: 1.4),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.4),
             )
           else ...[
             Text(
               "Night of ${_nightLabel(latest.nightKey)}",
-              style: const TextStyle(color: _muted, fontSize: 13),
+              style: TextStyle(color: _muted, fontSize: 13),
             ),
 
             const SizedBox(height: 10),
@@ -108,12 +109,12 @@ class PredictionAccuracyCard extends StatelessWidget {
 
             Text(
               _verdict(latest.differenceMinutes),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
             ),
 
             if (summary.nights.length > 1) ...[
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 "RECENT NIGHTS",
                 style: TextStyle(
                   color: _muted,
@@ -140,11 +141,7 @@ class PredictionAccuracyCard extends StatelessWidget {
                 "${summary.nights.length == 1 ? 'night' : 'nights'}: "
                 "±${summary.averageErrorMinutes.round()} min\n"
                 "Model's error on its test data: ±$_modelErrorMinutes min",
-                style: const TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                  height: 1.5,
-                ),
+                style: TextStyle(color: _muted, fontSize: 13, height: 1.5),
               ),
             ),
           ],
@@ -154,8 +151,8 @@ class PredictionAccuracyCard extends StatelessWidget {
   }
 
   static Color _differenceColor(int minutes) {
-    if (minutes.abs() <= 30) return const Color(0xFF8FC98F); // close
-    return minutes < 0 ? const Color(0xFFE08A7A) : _gold;
+    if (minutes.abs() <= 30) return AppColors.success; // close
+    return minutes < 0 ? AppColors.danger : _gold;
   }
 
   static String _verdict(int minutes) {
@@ -191,13 +188,9 @@ class PredictionAccuracyCard extends StatelessWidget {
 class _ValueBox extends StatelessWidget {
   final String title;
   final String value;
-  final Color valueColor;
+  final Color? valueColor; // null = normal text colour
 
-  const _ValueBox({
-    required this.title,
-    required this.value,
-    this.valueColor = Colors.white,
-  });
+  const _ValueBox({required this.title, required this.value, this.valueColor});
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +207,7 @@ class _ValueBox extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: PredictionAccuracyCard._muted,
               fontSize: 11,
             ),
@@ -227,7 +220,7 @@ class _ValueBox extends StatelessWidget {
               value,
               maxLines: 1,
               style: TextStyle(
-                color: valueColor,
+                color: valueColor ?? AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -246,7 +239,7 @@ class _NightRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(color: Colors.white70, fontSize: 13);
+    final style = TextStyle(color: AppColors.textSecondary, fontSize: 13);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

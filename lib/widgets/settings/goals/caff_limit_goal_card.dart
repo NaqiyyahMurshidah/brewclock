@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// Read-only card: the daily caffeine limit is fixed at 400 mg and
 /// cannot be changed by the user.
@@ -6,9 +7,9 @@ class CaffeineLimitGoalCard extends StatelessWidget {
   /// Single source of truth for the daily limit (mg)
   static const int dailyLimitMg = 400;
 
-  static const Color _cardColor = Color(0xFF30261F);
-  static const Color _accentColor = Color(0xFFD8A15B);
-  static const Color _secondaryText = Color(0xFFB8A99F);
+  static Color get _cardColor => AppColors.card;
+  static Color get _accentColor => AppColors.accent;
+  static Color get _secondaryText => AppColors.textMuted;
 
   const CaffeineLimitGoalCard({super.key});
 
@@ -30,7 +31,7 @@ class CaffeineLimitGoalCard extends StatelessWidget {
               color: _accentColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.coffee_outlined, color: _accentColor),
+            child: Icon(Icons.coffee_outlined, color: _accentColor),
           ),
 
           const SizedBox(width: 14),
@@ -39,10 +40,10 @@ class CaffeineLimitGoalCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Daily Caffeine Limit',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -52,7 +53,7 @@ class CaffeineLimitGoalCard extends StatelessWidget {
 
                 Text(
                   '$dailyLimitMg mg / day',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _accentColor,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -61,7 +62,7 @@ class CaffeineLimitGoalCard extends StatelessWidget {
 
                 const SizedBox(height: 10),
 
-                const Text(
+                Text(
                   'Up to 400 mg of caffeine a day is generally considered '
                   'safe for most healthy adults, so this limit is fixed in '
                   'the app. Your limit may be lower if you are pregnant, '

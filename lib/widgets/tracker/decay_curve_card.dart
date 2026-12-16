@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/caffeine/caffeine_curve.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// "Caffeine in your body": how much caffeine is left over the next hours,
 /// and whether it's low enough by bedtime.
@@ -10,12 +11,12 @@ class DecayCurveCard extends StatelessWidget {
 
   const DecayCurveCard({super.key, required this.curve});
 
-  static const Color _card = Color(0xFF30261F);
-  static const Color _box = Color(0xFF3A291F);
-  static const Color _gold = Color(0xFFD8B17B);
-  static const Color _muted = Color(0xFFB8A99C);
-  static const Color _green = Color(0xFF8FC98F);
-  static const Color _amber = Color(0xFFE0A86A);
+  static Color get _card => AppColors.card;
+  static Color get _box => AppColors.cardRaised;
+  static Color get _gold => AppColors.accent;
+  static Color get _muted => AppColors.textMuted;
+  static Color get _green => AppColors.success;
+  static Color get _amber => AppColors.warning;
 
   /// "3 PM", "11 PM", "12 AM"
   static String shortHour(DateTime time) {
@@ -39,10 +40,10 @@ class DecayCurveCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Caffeine in your body",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -57,7 +58,7 @@ class DecayCurveCard extends StatelessWidget {
                 child: _StatBox(
                   title: "NOW",
                   value: "${curve.nowMg.round()} mg",
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -86,8 +87,8 @@ class DecayCurveCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   curve.summary(formatTime),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     height: 1.35,
                   ),
@@ -120,7 +121,7 @@ class DecayCurveCard extends StatelessWidget {
             "Caffeine halves about every 5 hours. Under "
             "${CaffeineCurve.sleepFriendlyMg.round()} mg is BrewClock's guide "
             "for easier sleep.",
-            style: const TextStyle(color: _muted, fontSize: 12, height: 1.4),
+            style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
           ),
         ],
       ),
@@ -165,25 +166,25 @@ class DecayCurveCard extends StatelessWidget {
         verticalLines: [
           VerticalLine(
             x: nowX,
-            color: Colors.white54,
+            color: AppColors.textMuted,
             strokeWidth: 1,
             dashArray: [4, 4],
             label: VerticalLineLabel(
               show: true,
               alignment: Alignment.topRight,
-              style: const TextStyle(color: Colors.white70, fontSize: 10),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
               labelResolver: (_) => "Now",
             ),
           ),
           VerticalLine(
             x: bedX,
-            color: Colors.cyan,
+            color: AppColors.sleep,
             strokeWidth: 1.5,
             dashArray: [4, 4],
             label: VerticalLineLabel(
               show: true,
               alignment: Alignment.topLeft,
-              style: const TextStyle(color: Colors.cyan, fontSize: 10),
+              style: TextStyle(color: AppColors.sleep, fontSize: 10),
               labelResolver: (_) => "Bedtime",
             ),
           ),
@@ -195,7 +196,7 @@ class DecayCurveCard extends StatelessWidget {
         drawVerticalLine: false,
         horizontalInterval: topY / 4,
         getDrawingHorizontalLine: (value) => FlLine(
-          color: Colors.white.withValues(alpha: .08),
+          color: AppColors.faint(.08),
           strokeWidth: 1,
           dashArray: [5, 5],
         ),
@@ -215,7 +216,7 @@ class DecayCurveCard extends StatelessWidget {
             reservedSize: 34,
             getTitlesWidget: (value, meta) => Text(
               value.round().toString(),
-              style: const TextStyle(color: _muted, fontSize: 10),
+              style: TextStyle(color: _muted, fontSize: 10),
             ),
           ),
         ),
@@ -227,7 +228,9 @@ class DecayCurveCard extends StatelessWidget {
             interval: 3,
             reservedSize: 28,
             getTitlesWidget: (value, meta) {
-              if (value != value.roundToDouble()) {
+              // Only every 3 hours. fl_chart also asks for the chart's
+              // last value, which would overlap the label before it.
+              if (value != value.roundToDouble() || value.round() % 3 != 0) {
                 return const SizedBox.shrink();
               }
               final DateTime time = curve.start.add(
@@ -239,7 +242,7 @@ class DecayCurveCard extends StatelessWidget {
                 fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                 child: Text(
                   shortHour(time),
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 10),
                 ),
               );
             },
@@ -257,7 +260,7 @@ class DecayCurveCard extends StatelessWidget {
                   ? LineTooltipItem(
                       "${formatTime(curve.start.add(Duration(minutes: (spot.x * 60).round())))}"
                       " · ${spot.y.round()} mg",
-                      const TextStyle(color: Colors.white, fontSize: 12),
+                      TextStyle(color: AppColors.textPrimary, fontSize: 12),
                     )
                   : null,
           ],
@@ -341,7 +344,7 @@ class _StatBox extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: DecayCurveCard._muted, fontSize: 11),
+            style: TextStyle(color: DecayCurveCard._muted, fontSize: 11),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -372,7 +375,7 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color gold = DecayCurveCard._gold;
+    final Color gold = DecayCurveCard._gold;
 
     final Widget mark = switch (kind) {
       _LegendKind.solid => Container(width: 18, height: 3, color: gold),
@@ -395,7 +398,7 @@ class _Legend extends StatelessWidget {
       _LegendKind.dot => Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(color: gold, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: gold, shape: BoxShape.circle),
       ),
     };
 
@@ -407,7 +410,7 @@ class _Legend extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: const TextStyle(color: DecayCurveCard._muted, fontSize: 12),
+            style: TextStyle(color: DecayCurveCard._muted, fontSize: 12),
           ),
         ),
       ],

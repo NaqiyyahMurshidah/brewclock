@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class DoneLogScreen extends StatelessWidget {
   final int caffeineMg;
@@ -13,7 +14,7 @@ class DoneLogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -26,9 +27,9 @@ class DoneLogScreen extends StatelessWidget {
                 width: 95,
                 height: 95,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B2A20),
+                  color: AppColors.cardRaised,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFD8A15B), width: 2),
+                  border: Border.all(color: AppColors.accent, width: 2),
                 ),
                 child: const Center(
                   child: Text("🎉", style: TextStyle(fontSize: 50)),
@@ -37,10 +38,10 @@ class DoneLogScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              const Text(
+              Text(
                 "Coffee Logged!",
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 25,
                   fontWeight: FontWeight.bold,
                 ),
@@ -51,15 +52,15 @@ class DoneLogScreen extends StatelessWidget {
               Text(
                 "$drinkName successfully logged",
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
               ),
 
               const SizedBox(height: 6),
 
               Text(
                 "$caffeineMg mg caffeine",
-                style: const TextStyle(
-                  color: Color(0xFFD8A15B),
+                style: TextStyle(
+                  color: AppColors.accent,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -75,8 +76,8 @@ class DoneLogScreen extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFD8A15B),
-                    side: const BorderSide(color: Color(0xFFD8A15B)),
+                    foregroundColor: AppColors.accent,
+                    side: BorderSide(color: AppColors.accent),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),

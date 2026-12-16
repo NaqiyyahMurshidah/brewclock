@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class CaffeineLimitCard extends StatelessWidget {
   final int caffeine; //caffeine amount in the body
@@ -15,7 +16,7 @@ class CaffeineLimitCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Padding(
@@ -25,17 +26,17 @@ class CaffeineLimitCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   "Caffeine Limit",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   "${caffeine.toInt()}/${limit.toInt()} mg",
-                  style: const TextStyle(color: Colors.white70),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -44,16 +45,16 @@ class CaffeineLimitCard extends StatelessWidget {
             LinearProgressIndicator(
               value: (caffeine / limit).clamp(0.0, 1.0),
               minHeight: 8,
-              backgroundColor: Color(0xFF5B4A3E),
-              valueColor: AlwaysStoppedAnimation(Color(0xFFD9B88C)),
+              backgroundColor: AppColors.border,
+              valueColor: AlwaysStoppedAnimation(AppColors.accent),
               borderRadius: BorderRadius.circular(20),
             ),
 
             const SizedBox(height: 14),
 
-            const Text(
+            Text(
               "Reminder: Stop caffeine 8h before bedtime for best sleep.",
-              style: TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ],
         ),

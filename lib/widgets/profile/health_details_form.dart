@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import '../../models/user_profile.dart';
 import '../../services/sleep/sleep_predictor.dart';
 import '../common/selection_card.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
-const Color _cardColor = Color(0xFF30261F);
-const Color _accentColor = Color(0xFFD8B17B);
-const Color _backgroundColor = Color(0xFF1A1411);
+Color get _cardColor => AppColors.card;
+Color get _accentColor => AppColors.accent;
 
 /// The 7 questions the sleep prediction model needs.
 /// Shows [initial] answers, and calls [onSave] with the new answers.
@@ -113,9 +113,9 @@ class _HealthDetailsFormState extends State<HealthDetailsForm> {
     try {
       await widget.onSave(_currentAnswers());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Health details saved")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Health details saved")));
     } catch (error) {
       debugPrint("SAVE HEALTH DETAILS ERROR: $error");
       if (!mounted) return;
@@ -136,10 +136,10 @@ class _HealthDetailsFormState extends State<HealthDetailsForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             "Used to predict your sleep. Leave a question empty if you "
             "prefer not to answer; a typical value is used instead.",
-            style: TextStyle(color: Colors.white60, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
 
           const SizedBox(height: 20),
@@ -192,7 +192,7 @@ class _HealthDetailsFormState extends State<HealthDetailsForm> {
             bmi == null
                 ? "BMI: enter height and weight"
                 : "BMI: ${bmi.toStringAsFixed(1)}",
-            style: const TextStyle(color: Colors.white54, fontSize: 13),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
           ),
 
           const _Question("Stress level"),
@@ -242,7 +242,7 @@ class _HealthDetailsFormState extends State<HealthDetailsForm> {
               onPressed: _saving ? null : _save,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accentColor,
-                foregroundColor: _backgroundColor,
+                foregroundColor: AppColors.onAccent,
                 disabledBackgroundColor: _accentColor.withValues(alpha: 0.5),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -250,12 +250,12 @@ class _HealthDetailsFormState extends State<HealthDetailsForm> {
                 ),
               ),
               child: _saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 23,
                       height: 23,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: _backgroundColor,
+                        color: AppColors.onAccent,
                       ),
                     )
                   : const Text(
@@ -283,8 +283,8 @@ class _Question extends StatelessWidget {
       padding: const EdgeInsets.only(top: 18, bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: AppColors.textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.bold,
         ),
@@ -321,13 +321,13 @@ class _NumberField extends StatelessWidget {
             decimals ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]'),
           ),
         ],
-        style: const TextStyle(color: Colors.white, fontSize: 16),
+        style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
         cursorColor: _accentColor,
         decoration: InputDecoration(
           labelText: label,
           suffixText: suffix,
-          labelStyle: const TextStyle(color: Colors.white60),
-          suffixStyle: const TextStyle(color: Colors.white54),
+          labelStyle: TextStyle(color: AppColors.textSecondary),
+          suffixStyle: TextStyle(color: AppColors.textMuted),
           filled: true,
           fillColor: _cardColor,
           border: OutlineInputBorder(
@@ -336,7 +336,7 @@ class _NumberField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: _accentColor, width: 2),
+            borderSide: BorderSide(color: _accentColor, width: 2),
           ),
         ),
       ),

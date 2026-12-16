@@ -9,6 +9,7 @@ import '../../services/firestore/user_profile_service.dart';
 import '../../services/firestore/auth_service.dart';
 import '../../widgets/profile/account_details_form.dart';
 import '../../widgets/profile/health_details_form.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -24,7 +25,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // Load the saved name and health details once when the screen opens
   final Future<String> _nameFuture = UserProfileService.getName().first;
-  final Future<UserProfile> _profileFuture = UserProfileService.getUserProfile();
+  final Future<UserProfile> _profileFuture =
+      UserProfileService.getUserProfile();
 
   Future<void> _pickProfileImage() async {
     try {
@@ -73,15 +75,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1411),
+        backgroundColor: AppColors.background,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
           "Edit Profile",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
       ),
 
@@ -105,17 +107,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     children: [
                       CircleAvatar(
                         radius: 65,
-                        backgroundColor: const Color(0xFF30261F),
+                        backgroundColor: AppColors.card,
 
                         backgroundImage: imageUrl != null && imageUrl.isNotEmpty
                             ? NetworkImage(imageUrl)
                             : null,
 
                         child: imageUrl == null || imageUrl.isEmpty
-                            ? const Icon(
+                            ? Icon(
                                 Icons.person,
                                 size: 65,
-                                color: Colors.white70,
+                                color: AppColors.textSecondary,
                               )
                             : null,
                       ),
@@ -129,22 +131,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           child: Container(
                             width: 42,
                             height: 42,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFD8B17B),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
                               shape: BoxShape.circle,
                             ),
 
                             child: _uploadingImage
-                                ? const Padding(
+                                ? Padding(
                                     padding: EdgeInsets.all(10),
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Color(0xFF1A1411),
+                                      color: AppColors.onAccent,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.camera_alt,
-                                    color: Color(0xFF1A1411),
+                                    color: AppColors.onAccent,
                                     size: 20,
                                   ),
                           ),
@@ -162,9 +164,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: TextButton(
                 onPressed: _uploadingImage ? null : _pickProfileImage,
 
-                child: const Text(
+                child: Text(
                   "Change profile picture",
-                  style: TextStyle(color: Color(0xFFD8B17B)),
+                  style: TextStyle(color: AppColors.accent),
                 ),
               ),
             ),
@@ -174,10 +176,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             // ==============================
             // ACCOUNT (name, email, password)
             // ==============================
-            const Text(
+            Text(
               "Account",
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -205,10 +207,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
             const SizedBox(height: 36),
 
-            const Text(
+            Text(
               "Health Details",
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -223,12 +225,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               future: _profileFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xFFD8B17B),
-                      ),
+                      child: CircularProgressIndicator(color: AppColors.accent),
                     ),
                   );
                 }

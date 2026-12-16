@@ -24,6 +24,7 @@ import '../../services/sleep/sleep_prediction_service.dart';
 import '../../services/sleep/sleep_comparison.dart';
 import '../../services/sleep/sleep_check_in.dart';
 import '../../services/firestore/sleep_prediction_firestore_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -117,7 +118,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
             // UI
             return Scaffold(
-              backgroundColor: const Color(0xFF1A1411),
+              backgroundColor: AppColors.background,
 
               body: SafeArea(
                 child: ScrollConfiguration(
@@ -429,14 +430,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 lastNight.isEmpty
                     ? "Not logged"
                     : _hoursText(lastNight.last.duration.inMinutes / 60),
-                color: Colors.cyan,
+                color: AppColors.sleep,
               ),
             ],
             message: curve.summary(
               (t) => TimeOfDay.fromDateTime(t).format(context),
             ),
             icon: good ? Icons.check_circle_outline : Icons.info_outline,
-            iconColor: good ? const Color(0xFF8FC98F) : const Color(0xFFE0A86A),
+            iconColor: good ? AppColors.success : AppColors.warning,
           ),
           caffeineLabel: "Caffeine in body (mg)",
           caffeineMg: caffeine,
@@ -501,7 +502,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ChartStat(
             "AVG SLEEP",
             _hoursText(StatisticsService.averageOf(sleep)),
-            color: Colors.cyan,
+            color: AppColors.sleep,
           ),
         ],
         message:
@@ -572,7 +573,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ChartStat(
             "AVG SLEEP ${now.year}",
             _hoursText(StatisticsService.averageOf(yearSleep)),
-            color: Colors.cyan,
+            color: AppColors.sleep,
           ),
         ],
         message:
@@ -589,8 +590,8 @@ class _LoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFF1A1411),
+    return Scaffold(
+      backgroundColor: AppColors.background,
       body: Center(child: CircularProgressIndicator()),
     );
   }
@@ -605,9 +606,9 @@ class _ErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
       body: Center(
-        child: Text(message, style: const TextStyle(color: Colors.white)),
+        child: Text(message, style: TextStyle(color: AppColors.textPrimary)),
       ),
     );
   }

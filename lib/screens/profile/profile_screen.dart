@@ -1,4 +1,5 @@
 import '../profile/edit_profile_screen.dart';
+import 'package:brewclock/widgets/profile/appearance_settings.dart';
 import 'package:brewclock/widgets/profile/logout_button.dart';
 import 'package:brewclock/widgets/profile/profile_header_card.dart';
 import 'package:brewclock/widgets/profile/profile_settings_card.dart';
@@ -11,11 +12,12 @@ import '../../services/firestore/user_profile_service.dart';
 import 'help_about_screen.dart';
 import 'notifications_screen.dart';
 import 'privacy_data_screen.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  static const Color backgroundColor = Color(0xFF1A1411);
+  static Color get backgroundColor => AppColors.background;
 
   void _openEditProfile(BuildContext context) {
     Navigator.push(
@@ -35,10 +37,10 @@ class ProfileScreen extends StatelessWidget {
             physics: ClampingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
             children: [
-              const Text(
+              Text(
                 'Profile',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                 ),
@@ -70,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
 
                   return Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF30261F),
+                      color: AppColors.card,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ProfileSettingsTile(
@@ -87,10 +89,10 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 30),
 
-              const Text(
+              Text(
                 'Settings',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 23,
                   fontWeight: FontWeight.w600,
                 ),
@@ -125,6 +127,11 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
+
+              const SizedBox(height: 16),
+
+              // Day / Night / Match phone
+              const AppearanceTile(),
 
               const SizedBox(height: 16),
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/coffee_log.dart';
 import '../../services/statistics_service.dart';
 import 'chart_summary.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// "Your coffee": how much you drink per day and your top drinks
 /// for the selected period.
@@ -22,11 +23,11 @@ class TopDrinkCard extends StatelessWidget {
     this.maxDrinks = 3,
   });
 
-  static const Color _card = Color(0xFF30261F);
-  static const Color _box = Color(0xFF3A291F);
-  static const Color _gold = Color(0xFFD8B17B);
-  static const Color _muted = Color(0xFFB8A99C);
-  static const Color _track = Color(0xFF4A3A2F);
+  static Color get _card => AppColors.card;
+  static Color get _box => AppColors.cardRaised;
+  static Color get _gold => AppColors.accent;
+  static Color get _muted => AppColors.textMuted;
+  static Color get _track => AppColors.border;
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +44,10 @@ class TopDrinkCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Your coffee",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -55,7 +56,7 @@ class TopDrinkCard extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               periodLabel,
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
             ),
           ),
 
@@ -68,7 +69,7 @@ class TopDrinkCard extends StatelessWidget {
 
             const SizedBox(height: 18),
 
-            const Text(
+            Text(
               "TOP DRINKS",
               style: TextStyle(
                 color: _muted,
@@ -93,7 +94,7 @@ class TopDrinkCard extends StatelessWidget {
                 child: Text(
                   "+ ${drinks.length - maxDrinks} more "
                   "${drinks.length - maxDrinks == 1 ? 'drink' : 'drinks'}",
-                  style: const TextStyle(color: _muted, fontSize: 12),
+                  style: TextStyle(color: _muted, fontSize: 12),
                 ),
               ),
           ],
@@ -126,21 +127,21 @@ class TopDrinkCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.local_cafe_outlined, color: _gold, size: 32),
+          Icon(Icons.local_cafe_outlined, color: _gold, size: 32),
           const SizedBox(height: 10),
           Text(
             isToday
                 ? "No coffee logged today yet"
                 : "No coffee logged in this period",
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             "Log a drink from Home to see your favourites here.",
             textAlign: TextAlign.center,
             style: TextStyle(color: _muted, fontSize: 13),
@@ -203,7 +204,7 @@ class _DrinkRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 15,
                           fontWeight: top ? FontWeight.bold : FontWeight.w500,
                         ),
@@ -223,10 +224,7 @@ class _DrinkRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   "${drink.count}× · ~${drink.averageMg} mg each",
-                  style: const TextStyle(
-                    color: TopDrinkCard._muted,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: TopDrinkCard._muted, fontSize: 12),
                 ),
                 const SizedBox(height: 6),
                 ClipRRect(

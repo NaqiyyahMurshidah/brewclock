@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
-const Color authBackground = Color(0xFF1A1411);
-const Color authFieldColor = Color(0xFF3B2A20);
-const Color authAccent = Color(0xFFD8A15B);
+Color get authBackground => AppColors.background;
+Color get authFieldColor => AppColors.cardRaised;
+Color get authAccent => AppColors.accent;
 
 class BrewClockLogo extends StatelessWidget {
   final bool compact;
@@ -12,7 +13,7 @@ class BrewClockLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (compact) {
-      return const Row(
+      return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.coffee_rounded, color: authAccent, size: 38),
@@ -20,7 +21,7 @@ class BrewClockLogo extends StatelessWidget {
           Text(
             "BrewClock",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 27,
               fontWeight: FontWeight.bold,
             ),
@@ -29,7 +30,7 @@ class BrewClockLogo extends StatelessWidget {
       );
     }
 
-    return const Column(
+    return Column(
       children: [
         Stack(
           alignment: Alignment.center,
@@ -45,7 +46,7 @@ class BrewClockLogo extends StatelessWidget {
         Text(
           "BrewClock",
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 36,
             fontWeight: FontWeight.bold,
           ),
@@ -87,42 +88,45 @@ class AuthTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 14)),
+        Text(
+          label,
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           obscureText: obscureText,
           validator: validator,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
           cursorColor: authAccent,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            prefixIcon: Icon(icon, color: Colors.white70),
+            hintStyle: TextStyle(color: AppColors.textMuted),
+            prefixIcon: Icon(icon, color: AppColors.textSecondary),
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: authFieldColor,
-            errorStyle: const TextStyle(color: Color(0xFFFFA8A8)),
+            errorStyle: TextStyle(color: AppColors.danger),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: Color(0xFF694B3B)),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: Color(0xFF694B3B)),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: authAccent, width: 1.5),
+              borderSide: BorderSide(color: authAccent, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: Color(0xFFFFA8A8)),
+              borderSide: BorderSide(color: AppColors.danger),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: Color(0xFFFFA8A8)),
+              borderSide: BorderSide(color: AppColors.danger),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 18,
@@ -156,7 +160,7 @@ class AuthPrimaryButton extends StatelessWidget {
         onPressed: loading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: authAccent,
-          foregroundColor: authBackground,
+          foregroundColor: AppColors.onAccent,
           disabledBackgroundColor: authAccent.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -164,12 +168,12 @@ class AuthPrimaryButton extends StatelessWidget {
           elevation: 0,
         ),
         child: loading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 23,
                 height: 23,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: authBackground,
+                  color: AppColors.onAccent,
                 ),
               )
             : Text(

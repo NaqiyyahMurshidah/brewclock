@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 /// One number at the top of a chart card, e.g. "AVG CAFFEINE · 180 mg/day".
 class ChartStat {
   final String title;
   final String value;
-  final Color color;
+  final Color? color; // null = normal text colour
 
-  const ChartStat(this.title, this.value, {this.color = Colors.white});
+  const ChartStat(this.title, this.value, {this.color});
 }
 
 /// The key numbers and one plain sentence above a chart, so the user gets
@@ -15,14 +16,14 @@ class ChartSummary extends StatelessWidget {
   final List<ChartStat> stats;
   final String message;
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor; // null = accent
 
   const ChartSummary({
     super.key,
     required this.stats,
     required this.message,
     this.icon = Icons.lightbulb_outline,
-    this.iconColor = const Color(0xFFD8B17B),
+    this.iconColor,
   });
 
   @override
@@ -37,13 +38,13 @@ class ChartSummary extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: iconColor, size: 18),
+            Icon(icon, color: iconColor ?? AppColors.accent, size: 18),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 14,
                   height: 1.35,
                 ),
@@ -62,8 +63,8 @@ class ChartSummaryStats extends StatelessWidget {
 
   const ChartSummaryStats({super.key, required this.stats});
 
-  static const Color _box = Color(0xFF3A291F);
-  static const Color _muted = Color(0xFFB8A99C);
+  static Color get _box => AppColors.cardRaised;
+  static Color get _muted => AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +86,7 @@ class ChartSummaryStats extends StatelessWidget {
                     stats[i].title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _muted, fontSize: 11),
+                    style: TextStyle(color: _muted, fontSize: 11),
                   ),
                   const SizedBox(height: 4),
                   FittedBox(
@@ -95,7 +96,7 @@ class ChartSummaryStats extends StatelessWidget {
                       stats[i].value,
                       maxLines: 1,
                       style: TextStyle(
-                        color: stats[i].color,
+                        color: stats[i].color ?? AppColors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),

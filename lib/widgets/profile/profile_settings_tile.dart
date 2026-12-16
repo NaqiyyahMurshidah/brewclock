@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileSettingsTile extends StatelessWidget {
   final IconData icon;
@@ -25,7 +26,7 @@ class ProfileSettingsTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 19),
           child: Row(
             children: [
-              Icon(icon, color: const Color(0xFFD2BFAE), size: 30),
+              Icon(icon, color: AppColors.textSecondary, size: 30),
 
               const SizedBox(width: 18),
 
@@ -35,8 +36,8 @@ class ProfileSettingsTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w500,
                       ),
@@ -44,8 +45,8 @@ class ProfileSettingsTile extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFFB8A99C),
+                      style: TextStyle(
+                        color: AppColors.textMuted,
                         fontSize: 14,
                       ),
                     ),
@@ -55,9 +56,9 @@ class ProfileSettingsTile extends StatelessWidget {
 
               const SizedBox(width: 10),
 
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 size: 18,
               ),
             ],

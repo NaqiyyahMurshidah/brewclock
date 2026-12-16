@@ -28,12 +28,26 @@ class ReminderNotificationService {
   /// changes to the user document.
   static String? _lastAppliedKey;
 
+  // Last settings applied, so the morning check-in can be moved on its own.
+  static ReminderSettings? _lastSettings;
+  static int? _lastBedtime;
+
+  /// The day ("2026-12-17") last night's sleep was logged (or the morning
+  /// question was closed), so today's morning check-in is skipped.
+  static String? _morningDoneOn;
+
+  static String _todayKey() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
+
   static const NotificationDetails _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'brewclock_reminders',
       'Reminders',
       channelDescription:
-          'Bedtime, caffeine cut-off and daily log reminders from BrewClock',
+          'Bedtime, caffeine cut-off, daily log and morning check-in '
+          'reminders from BrewClock',
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
     ),
@@ -162,7 +176,11 @@ class ReminderNotificationService {
     await init();
     if (!_initialized) return;
 
-    final String key = '${settings.toMap()}|$bedtimeMinutes';
+    _lastSettings = settings;
+    _lastBedtime = bedtimeMinutes;
+    final bool morningDone = _morningDoneOn == _todayKey();
+
+    final String key = '${settings.toMap()}|$bedtimeMinutes|$morningDone';
     if (key == _lastAppliedKey) return;
     _lastAppliedKey = key;
 
@@ -177,7 +195,13 @@ class ReminderNotificationService {
           id: reminder.kind.notificationId,
           title: reminder.title,
           body: reminder.body,
-          scheduledDate: nextInstanceOf(reminder.minuteOfDay, now),
+          scheduledDate: reminder.kind == ReminderKind.morningCheckIn
+              ? firstMorningCheckIn(
+                  reminder.minuteOfDay,
+                  now,
+                  doneToday: morningDone,
+                )
+              : nextInstanceOf(reminder.minuteOfDay, now),
           notificationDetails: _details,
           // Reminders don't need to-the-minute timing, and inexact alarms
           // need no SCHEDULE_EXACT_ALARM permission on Android 12+.
@@ -191,11 +215,29 @@ class ReminderNotificationService {
     }
   }
 
+  /// Call when last night's sleep is logged (or the morning question was
+  /// closed): today's "What time did you wake up?" is no longer needed, so
+  /// the morning check-in starts again tomorrow. Safe to call often.
+  static Future<void> markMorningCheckInDone() async {
+    final String today = _todayKey();
+    if (_morningDoneOn == today) return;
+    _morningDoneOn = today;
+
+    final ReminderSettings? settings = _lastSettings;
+    final int? bedtime = _lastBedtime;
+    if (settings == null || bedtime == null) return; // applied later
+    if (!settings.morningCheckInEnabled) return;
+    await apply(settings, bedtime);
+  }
+
   /// Removes every BrewClock reminder (used on sign-out).
   static Future<void> cancelAll() {
     final Future<void> next = _queue.then((_) async {
       if (!_initialized) return;
       _lastAppliedKey = null;
+      _lastSettings = null;
+      _lastBedtime = null;
+      _morningDoneOn = null;
       try {
         for (final kind in ReminderKind.values) {
           await _plugin.cancel(id: kind.notificationId);

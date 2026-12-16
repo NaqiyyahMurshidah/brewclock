@@ -63,11 +63,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<void> _pickLogTime() async {
+    final int? minute = await _pickTime(_settings.dailyLogMinute);
+    if (minute != null) {
+      setState(() {
+        _settings = _settings.copyWith(dailyLogMinute: minute);
+      });
+    }
+  }
+
+  Future<void> _pickMorningTime() async {
+    final int? minute = await _pickTime(_settings.morningCheckInMinute);
+    if (minute != null) {
+      setState(() {
+        _settings = _settings.copyWith(morningCheckInMinute: minute);
+      });
+    }
+  }
+
+  /// Shows a time picker starting at [currentMinute]; returns minutes after
+  /// midnight, or null if cancelled.
+  Future<int?> _pickTime(int currentMinute) async {
     final TimeOfDay? selected = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(
-        hour: _settings.dailyLogMinute ~/ 60,
-        minute: _settings.dailyLogMinute % 60,
+        hour: currentMinute ~/ 60,
+        minute: currentMinute % 60,
       ),
       builder: (context, child) {
         return Theme(
@@ -84,13 +104,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       },
     );
 
-    if (selected != null) {
-      setState(() {
-        _settings = _settings.copyWith(
-          dailyLogMinute: selected.hour * 60 + selected.minute,
-        );
-      });
-    }
+    return selected == null ? null : selected.hour * 60 + selected.minute;
   }
 
   Future<void> _save() async {
@@ -182,6 +196,53 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     _bedtimeCard(),
 
                     const SizedBox(height: 22),
+
+                    ReminderToggleCard(
+                      icon: Icons.wb_sunny_outlined,
+                      title: 'Morning check-in',
+                      subtitle:
+                          'What time did you wake up? · '
+                          '${formatMinuteOfDay(_settings.morningCheckInMinute)}',
+                      value: _settings.morningCheckInEnabled,
+                      onChanged: (on) => setState(() {
+                        _settings = _settings.copyWith(
+                          morningCheckInEnabled: on,
+                        );
+                      }),
+                      options: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Skipped on days you have already logged your '
+                            'sleep. Used to compare your real sleep with the '
+                            'prediction.',
+                            style: TextStyle(
+                              color: Color(0xFFB8A99C),
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            onPressed: _pickMorningTime,
+                            icon: const Icon(Icons.schedule, size: 18),
+                            label: Text(
+                              'Change time · '
+                              '${formatMinuteOfDay(_settings.morningCheckInMinute)}',
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _accentColor,
+                              side: const BorderSide(color: _accentColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
 
                     ReminderToggleCard(
                       icon: Icons.bedtime_outlined,

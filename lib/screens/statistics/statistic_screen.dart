@@ -4,18 +4,23 @@ import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
 import '../../models/sleep_log.dart';
+import '../../models/sleep_prediction_log.dart';
 import '../../models/user_profile.dart';
 
 import '../../widgets/statistics/top_drink_card.dart';
 import '../../widgets/statistics/caff_sleep_chart_card.dart';
 import '../../widgets/common/page_header.dart';
 import '../../widgets/statistics/sleep_score_card.dart';
+import '../../widgets/statistics/prediction_accuracy_card.dart';
 
 import '../../services/statistics_service.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/sleep_firestore_service.dart';
 import '../../services/firestore/user_profile_service.dart';
 import '../../services/sleep/sleep_prediction_service.dart';
+import '../../services/sleep/sleep_comparison.dart';
+import '../../services/sleep/sleep_check_in.dart';
+import '../../services/firestore/sleep_prediction_firestore_service.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -29,7 +34,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     // COFFEE LOGS FROM FIRESTORE
     return StreamBuilder<List<CaffeineLog>>(
       stream: CoffeeFirestoreService.getCoffeeLogs(),
@@ -45,7 +49,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
         final List<CaffeineLog> coffeeLogs = coffeeSnapshot.data ?? [];
 
-    
         // SLEEP LOGS FROM FIRESTORE
         return StreamBuilder<List<SleepLog>>(
           stream: SleepFirestoreService.getSleepLogs(),
@@ -63,7 +66,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
             final DateTime now = DateTime.now();
 
-        
             // SELECTED PERIOD
             final String periodName = switch (_selectedPeriod) {
               StatsPeriod.today => "today",
@@ -71,7 +73,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               StatsPeriod.month => "month",
             };
 
-        
             // FILTER COFFEE LOGS
             final filteredCoffeeLogs = StatisticsService.filterLogs(
               logs: coffeeLogs,
@@ -79,7 +80,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               period: periodName,
             );
 
-        
             // FILTER SLEEP LOGS
             final filteredSleepLogs = StatisticsService.filtersSleepLogs(
               logs: sleepLogs,
@@ -87,7 +87,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               period: periodName,
             );
 
-        
             // LATEST SLEEP
             final SleepLog? latestSleep = filteredSleepLogs.isEmpty
                 ? null
@@ -113,7 +112,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               durationText = "${hours}h ${minutes}m";
             }
 
-        
             // CAFFEINE CHART
             final List<FlSpot> caffeineSpots = List.generate(7, (index) {
               final DateTime day = now.subtract(Duration(days: 6 - index));
@@ -130,14 +128,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               return FlSpot(index.toDouble(), total.toDouble());
             });
 
-        
-            // AVERAGE CAFFEINE        
+            // AVERAGE CAFFEINE
             final double avgCaffeine = StatisticsService.averageCaffeine(
               filteredCoffeeLogs,
             );
 
-        
-            // TOP DRINK     
+            // TOP DRINK
             final String topDrink = StatisticsService.topDrink(
               filteredCoffeeLogs,
             );
@@ -147,8 +143,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               topDrink,
             );
 
-        
-            // SLEEP CHART       
+            // SLEEP CHART
             final List<FlSpot> sleepSpots = List.generate(7, (index) {
               final DateTime day = now.subtract(Duration(days: 6 - index));
 
@@ -169,8 +164,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               return FlSpot(index.toDouble(), sleepHours);
             });
 
-        
-            // UI       
+            // UI
             return Scaffold(
               backgroundColor: const Color(0xFF1A1411),
 
@@ -251,22 +245,77 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                   final SleepPrediction prediction =
                                       predictionSnapshot.data!;
 
-                                  return SleepScoreCard(
-                                    // From the ML model
-                                    score: prediction.score,
-                                    quality: prediction.label,
-                                    stars: prediction.stars,
-                                    predictedSleep: prediction.predictedText,
+                                  // Bottom row: the logged sleep if there is
+                                  // one, else tonight's predicted times
+                                  return StreamBuilder<int>(
+                                    stream:
+                                        UserProfileService.getPreferredBedtimesStream(),
+                                    initialData: 1380,
+                                    builder: (context, bedtimeSnapshot) {
+                                      final int usualBedtime =
+                                          bedtimeSnapshot.data ?? 1380;
+                                      final bool logged = latestSleep != null;
 
-                                    // Real Firestore data
-                                    bedtime: bedtimeText,
-                                    wakeTime: wakeTimeText,
-                                    duration: durationText,
-                                    isExpanded: true,
+                                      return SleepScoreCard(
+                                        // From the ML model
+                                        score: prediction.score,
+                                        quality: prediction.label,
+                                        stars: prediction.stars,
+                                        predictedSleep:
+                                            prediction.predictedText,
+
+                                        // Real Firestore data, or predicted
+                                        bedtime: logged
+                                            ? bedtimeText
+                                            : TimeOfDay(
+                                                hour: (usualBedtime ~/ 60) % 24,
+                                                minute: usualBedtime % 60,
+                                              ).format(context),
+                                        wakeTime: logged
+                                            ? wakeTimeText
+                                            : SleepCheckIn.predictedWakeUp(
+                                                usualBedtime,
+                                                prediction.predictedHours,
+                                              ).format(context),
+                                        duration: logged
+                                            ? durationText
+                                            : prediction.predictedText,
+                                        detailsPredicted: !logged,
+                                        detailsLabel: logged
+                                            ? (_selectedPeriod ==
+                                                      StatsPeriod.today
+                                                  ? "LAST NIGHT · LOGGED"
+                                                  : "LATEST NIGHT · LOGGED")
+                                            : "TONIGHT · PREDICTED",
+                                        detailsHint: logged
+                                            ? null
+                                            : "Your usual bedtime + predicted "
+                                                  "sleep. Log your sleep on "
+                                                  "Home to see real times.",
+                                        isExpanded: true,
+                                      );
+                                    },
                                   );
                                 },
                               );
                             },
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // PREDICTION VS ACTUAL
+                      // Each logged night next to the prediction saved for it
+                      StreamBuilder<List<SleepPredictionLog>>(
+                        stream:
+                            SleepPredictionFirestoreService.getPredictions(),
+                        builder: (context, predictionsSnapshot) {
+                          return PredictionAccuracyCard(
+                            summary: SleepComparison.compare(
+                              sleepLogs: filteredSleepLogs,
+                              predictions: predictionsSnapshot.data ?? [],
+                            ),
                           );
                         },
                       ),
@@ -302,7 +351,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 }
 
-
 // SMALL LOADING SCREEN
 class _LoadingScreen extends StatelessWidget {
   const _LoadingScreen();
@@ -315,7 +363,6 @@ class _LoadingScreen extends StatelessWidget {
     );
   }
 }
-
 
 // SMALL ERROR SCREEN
 class _ErrorScreen extends StatelessWidget {

@@ -44,6 +44,15 @@ class SleepPredictionFirestoreService {
     }
   }
 
+  /// The prediction saved for one night ("2026-12-16"), or null if none.
+  static Future<SleepPredictionLog?> getPrediction(String date) async {
+    if (currentUser == null) return null;
+
+    final doc = await predictionsCollection.doc(date).get();
+    final data = doc.data();
+    return data == null ? null : SleepPredictionLog.fromMap(data);
+  }
+
   /// All saved predictions, oldest first.
   static Stream<List<SleepPredictionLog>> getPredictions() {
     final user = currentUser;

@@ -60,6 +60,25 @@ tz.TZDateTime nextInstanceOf(int minuteOfDay, tz.TZDateTime now) {
   return scheduled;
 }
 
+/// When the morning check-in should first fire. If last night's sleep is
+/// already logged today ([doneToday]), skip today's and start tomorrow.
+tz.TZDateTime firstMorningCheckIn(
+  int minuteOfDay,
+  tz.TZDateTime now, {
+  required bool doneToday,
+}) {
+  if (!doneToday) return nextInstanceOf(minuteOfDay, now);
+  final endOfToday = tz.TZDateTime(
+    now.location,
+    now.year,
+    now.month,
+    now.day,
+    23,
+    59,
+  );
+  return nextInstanceOf(minuteOfDay, endOfToday);
+}
+
 /// The user's reminder choices, stored on `users/{uid}`.
 class ReminderSettings {
   static const String bedtimeEnabledKey = 'bedtimeReminderEnabled';
@@ -69,6 +88,9 @@ class ReminderSettings {
   static const String caffeineCutoffHoursKey = 'caffeineCutoffHours';
   static const String dailyLogEnabledKey = 'dailyLogReminderEnabled';
   static const String dailyLogTimeKey = 'dailyLogReminderTime';
+  static const String morningCheckInEnabledKey =
+      'morningCheckInReminderEnabled';
+  static const String morningCheckInTimeKey = 'morningCheckInReminderTime';
 
   static const List<int> bedtimeLeadOptions = [15, 30, 60];
   static const List<int> caffeineCutoffOptions = [6, 8, 10];
@@ -82,6 +104,12 @@ class ReminderSettings {
   /// Minutes after midnight; default 8 PM.
   final int dailyLogMinute;
 
+  /// "What time did you wake up?" in the morning.
+  final bool morningCheckInEnabled;
+
+  /// Minutes after midnight; default 9 AM.
+  final int morningCheckInMinute;
+
   const ReminderSettings({
     this.bedtimeEnabled = false,
     this.bedtimeLeadMinutes = 30,
@@ -89,12 +117,17 @@ class ReminderSettings {
     this.caffeineCutoffHours = 8,
     this.dailyLogEnabled = false,
     this.dailyLogMinute = 20 * 60,
+    this.morningCheckInEnabled = false,
+    this.morningCheckInMinute = 9 * 60,
   });
 
   static const ReminderSettings defaults = ReminderSettings();
 
   bool get anyEnabled =>
-      bedtimeEnabled || caffeineCutoffEnabled || dailyLogEnabled;
+      bedtimeEnabled ||
+      caffeineCutoffEnabled ||
+      dailyLogEnabled ||
+      morningCheckInEnabled;
 
   factory ReminderSettings.fromMap(Map<String, dynamic>? data) {
     if (data == null) return defaults;
@@ -105,6 +138,7 @@ class ReminderSettings {
     }
 
     final int? logMinute = (data[dailyLogTimeKey] as num?)?.toInt();
+    final int? morningMinute = (data[morningCheckInTimeKey] as num?)?.toInt();
 
     return ReminderSettings(
       bedtimeEnabled: data[bedtimeEnabledKey] as bool? ?? false,
@@ -117,6 +151,10 @@ class ReminderSettings {
       ),
       dailyLogEnabled: data[dailyLogEnabledKey] as bool? ?? false,
       dailyLogMinute: logMinute == null ? 20 * 60 : wrapMinuteOfDay(logMinute),
+      morningCheckInEnabled: data[morningCheckInEnabledKey] as bool? ?? false,
+      morningCheckInMinute: morningMinute == null
+          ? 9 * 60
+          : wrapMinuteOfDay(morningMinute),
     );
   }
 
@@ -127,6 +165,8 @@ class ReminderSettings {
     caffeineCutoffHoursKey: caffeineCutoffHours,
     dailyLogEnabledKey: dailyLogEnabled,
     dailyLogTimeKey: dailyLogMinute,
+    morningCheckInEnabledKey: morningCheckInEnabled,
+    morningCheckInTimeKey: morningCheckInMinute,
   };
 
   ReminderSettings copyWith({
@@ -136,6 +176,8 @@ class ReminderSettings {
     int? caffeineCutoffHours,
     bool? dailyLogEnabled,
     int? dailyLogMinute,
+    bool? morningCheckInEnabled,
+    int? morningCheckInMinute,
   }) => ReminderSettings(
     bedtimeEnabled: bedtimeEnabled ?? this.bedtimeEnabled,
     bedtimeLeadMinutes: bedtimeLeadMinutes ?? this.bedtimeLeadMinutes,
@@ -143,6 +185,8 @@ class ReminderSettings {
     caffeineCutoffHours: caffeineCutoffHours ?? this.caffeineCutoffHours,
     dailyLogEnabled: dailyLogEnabled ?? this.dailyLogEnabled,
     dailyLogMinute: dailyLogMinute ?? this.dailyLogMinute,
+    morningCheckInEnabled: morningCheckInEnabled ?? this.morningCheckInEnabled,
+    morningCheckInMinute: morningCheckInMinute ?? this.morningCheckInMinute,
   );
 
   @override
@@ -153,7 +197,9 @@ class ReminderSettings {
       other.caffeineCutoffEnabled == caffeineCutoffEnabled &&
       other.caffeineCutoffHours == caffeineCutoffHours &&
       other.dailyLogEnabled == dailyLogEnabled &&
-      other.dailyLogMinute == dailyLogMinute;
+      other.dailyLogMinute == dailyLogMinute &&
+      other.morningCheckInEnabled == morningCheckInEnabled &&
+      other.morningCheckInMinute == morningCheckInMinute;
 
   @override
   int get hashCode => Object.hash(
@@ -163,13 +209,16 @@ class ReminderSettings {
     caffeineCutoffHours,
     dailyLogEnabled,
     dailyLogMinute,
+    morningCheckInEnabled,
+    morningCheckInMinute,
   );
 }
 
 enum ReminderKind {
   bedtime(1001),
   caffeineCutoff(1002),
-  dailyLog(1003);
+  dailyLog(1003),
+  morningCheckIn(1004);
 
   /// Fixed notification id, so rescheduling replaces the old one.
   final int notificationId;
@@ -239,6 +288,19 @@ List<DailyReminder> buildDailyReminders(
         minuteOfDay: settings.dailyLogMinute,
         title: 'Keep your streak going 🔥',
         body: "Log today's coffee in BrewClock before the day ends.",
+      ),
+    );
+  }
+
+  if (settings.morningCheckInEnabled) {
+    reminders.add(
+      DailyReminder(
+        kind: ReminderKind.morningCheckIn,
+        minuteOfDay: settings.morningCheckInMinute,
+        title: 'Good morning! ☀️',
+        body:
+            'What time did you wake up? Log last night\'s sleep to see how '
+            'close your sleep prediction was.',
       ),
     );
   }

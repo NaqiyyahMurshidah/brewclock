@@ -164,4 +164,55 @@ void main() {
       expect(ids, hasLength(ReminderKind.values.length));
     });
   });
+
+  group('Morning check-in reminder', () {
+    final utc = tz.UTC;
+
+    test('off by default, 9 AM, and saved to Firestore', () {
+      expect(ReminderSettings.defaults.morningCheckInEnabled, isFalse);
+      expect(ReminderSettings.defaults.morningCheckInMinute, 9 * 60);
+
+      const settings = ReminderSettings(
+        morningCheckInEnabled: true,
+        morningCheckInMinute: 7 * 60 + 30,
+      );
+      expect(ReminderSettings.fromMap(settings.toMap()), settings);
+      expect(settings.anyEnabled, isTrue);
+    });
+
+    test('scheduled at its own time, with a wake-up message', () {
+      const settings = ReminderSettings(
+        morningCheckInEnabled: true,
+        morningCheckInMinute: 8 * 60,
+      );
+      final reminder = buildDailyReminders(settings, 1380).single;
+      expect(reminder.kind, ReminderKind.morningCheckIn);
+      expect(reminder.minuteOfDay, 8 * 60);
+      expect(reminder.body, contains('What time did you wake up?'));
+    });
+
+    test('fires today when sleep is not logged yet', () {
+      final now = tz.TZDateTime(utc, 2026, 12, 17, 6, 30);
+      expect(
+        firstMorningCheckIn(9 * 60, now, doneToday: false),
+        tz.TZDateTime(utc, 2026, 12, 17, 9, 0),
+      );
+    });
+
+    test('skips today once sleep is logged, starts tomorrow', () {
+      final now = tz.TZDateTime(utc, 2026, 12, 17, 6, 30);
+      expect(
+        firstMorningCheckIn(9 * 60, now, doneToday: true),
+        tz.TZDateTime(utc, 2026, 12, 18, 9, 0),
+      );
+    });
+
+    test('skipping on 31 Dec starts on 1 Jan', () {
+      final now = tz.TZDateTime(utc, 2026, 12, 31, 7, 0);
+      expect(
+        firstMorningCheckIn(9 * 60, now, doneToday: true),
+        tz.TZDateTime(utc, 2027, 1, 1, 9, 0),
+      );
+    });
+  });
 }

@@ -10,6 +10,12 @@ class SleepScoreCard extends StatelessWidget {
   final double stars; // 0 - 5, in half stars
   final String? predictedSleep; // e.g. "6h 57m" from the ML model
 
+  // What the bedtime / wake / duration row shows, e.g. "LAST NIGHT · LOGGED"
+  // or "TONIGHT · PREDICTED", plus an optional hint under it.
+  final String? detailsLabel;
+  final String? detailsHint;
+  final bool detailsPredicted; // true = gold values (from the model)
+
   const SleepScoreCard({
     super.key,
     required this.score,
@@ -19,6 +25,9 @@ class SleepScoreCard extends StatelessWidget {
     required this.duration,
     required this.stars,
     this.predictedSleep,
+    this.detailsLabel,
+    this.detailsHint,
+    this.detailsPredicted = false,
     this.isExpanded = false,
   });
 
@@ -62,28 +71,37 @@ class SleepScoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "$score",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
+                    // shrinks a little on very small phones
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "$score",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(width: 6),
+                          const SizedBox(width: 6),
 
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 10),
-                          child: Text(
-                            "/100",
-                            style: TextStyle(color: Colors.grey, fontSize: 26),
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              "/100",
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 26,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -128,23 +146,53 @@ class SleepScoreCard extends StatelessWidget {
               ),
             ],
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
+
+            if (detailsLabel != null) ...[
+              Text(
+                detailsLabel!,
+                style: const TextStyle(
+                  color: Color(0xFFB8A99C),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
 
             Row(
               children: [
                 Expanded(
-                  child: _InfoBox(title: "BEDTIME", value: bedtime),
+                  child: _InfoBox(
+                    title: "BEDTIME",
+                    value: bedtime,
+                    predicted: detailsPredicted,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _InfoBox(title: "WAKE", value: wakeTime),
+                  child: _InfoBox(
+                    title: "WAKE",
+                    value: wakeTime,
+                    predicted: detailsPredicted,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _InfoBox(title: "DURATION", value: duration),
+                  child: _InfoBox(
+                    title: "DURATION",
+                    value: duration,
+                    predicted: detailsPredicted,
+                  ),
                 ),
               ],
             ),
+
+            if (detailsHint != null)
+              Text(
+                detailsHint!,
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
           ],
         ],
       ),
@@ -155,8 +203,13 @@ class SleepScoreCard extends StatelessWidget {
 class _InfoBox extends StatelessWidget {
   final String title;
   final String value;
+  final bool predicted; // gold = from the model, white = logged
 
-  const _InfoBox({required this.title, required this.value});
+  const _InfoBox({
+    required this.title,
+    required this.value,
+    this.predicted = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -177,12 +230,16 @@ class _InfoBox extends StatelessWidget {
 
           const SizedBox(height: 6),
 
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              predicted ? "~$value" : value,
+              maxLines: 1,
+              style: TextStyle(
+                color: predicted ? const Color(0xFFD8B17B) : Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

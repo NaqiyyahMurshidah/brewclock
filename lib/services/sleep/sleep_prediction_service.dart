@@ -4,7 +4,11 @@
 //   coffee logs  ->  cups/day + mg/day  ->  SleepPredictor  ->  hours
 //   hours vs sleep goal  ->  score /100  ->  stars + label
 
+import 'dart:async';
+
 import '../../models/coffee_log.dart';
+import '../../models/sleep_prediction_log.dart';
+import '../firestore/sleep_prediction_firestore_service.dart';
 import 'sleep_api_service.dart';
 import 'sleep_predictor.dart';
 
@@ -47,6 +51,7 @@ class SleepPrediction {
   final double stars; // 0 - 5, in half stars
   final String label;
   final bool fromServer; // true = Flask API answered, false = built-in formula
+  final Map<String, double> inputs; // the 9 inputs the model used, by name
 
   const SleepPrediction({
     required this.predictedHours,
@@ -54,6 +59,7 @@ class SleepPrediction {
     required this.stars,
     required this.label,
     this.fromServer = false,
+    this.inputs = const {},
   });
 
   /// e.g. "6h 57m"
@@ -75,27 +81,47 @@ class SleepPredictionService {
   }) {
     final input = buildInput(coffeeLogs: coffeeLogs, profile: profile);
     final double hours = SleepPredictor.predictHours(input);
-    return _result(hours, sleepGoalHours, fromServer: false);
+    return _result(input, hours, sleepGoalHours, fromServer: false);
   }
 
   /// Same as [predict], but asks the Flask server first.
   /// If the server can't be reached, it falls back to the built-in formula.
+  ///
+  /// [saveForDay]: if given, the prediction is also saved to Firestore
+  /// (users/{uid}/sleep_predictions/{that day}).
   static Future<SleepPrediction> predictOnline({
     required List<CaffeineLog> coffeeLogs,
     required double sleepGoalHours,
     SleepProfile profile = SleepProfile.placeholder,
+    DateTime? saveForDay,
   }) async {
     final input = buildInput(coffeeLogs: coffeeLogs, profile: profile);
     final double? serverHours = await SleepApiService.predictHours(input);
 
-    if (serverHours != null) {
-      return _result(serverHours, sleepGoalHours, fromServer: true);
+    final SleepPrediction result = serverHours != null
+        ? _result(input, serverHours, sleepGoalHours, fromServer: true)
+        : _result(
+            input,
+            SleepPredictor.predictHours(input),
+            sleepGoalHours,
+            fromServer: false,
+          );
+
+    if (saveForDay != null) {
+      // Save in the background; the card doesn't wait for Firestore.
+      unawaited(
+        SleepPredictionFirestoreService.savePrediction(
+          SleepPredictionLog(
+            date: SleepPredictionLog.dateKey(saveForDay),
+            predictedHours: result.predictedHours,
+            fromServer: result.fromServer,
+            inputs: result.inputs,
+          ),
+        ),
+      );
     }
-    return _result(
-      SleepPredictor.predictHours(input),
-      sleepGoalHours,
-      fromServer: false,
-    );
+
+    return result;
   }
 
   /// Turns coffee logs + profile into the model's 9 inputs.
@@ -134,17 +160,23 @@ class SleepPredictionService {
 
   // Score = how close the predicted sleep is to the goal.
   static SleepPrediction _result(
+    SleepPredictionInput input,
     double hours,
     double sleepGoalHours, {
     required bool fromServer,
   }) {
     final int score = scoreFor(hours, sleepGoalHours);
+    final List<double> features = SleepPredictor.clampedFeatures(input);
     return SleepPrediction(
       predictedHours: hours,
       score: score,
       stars: starsFor(score),
       label: labelFor(score),
       fromServer: fromServer,
+      inputs: {
+        for (int i = 0; i < features.length; i++)
+          SleepPredictor.featureNames[i]: features[i],
+      },
     );
   }
 

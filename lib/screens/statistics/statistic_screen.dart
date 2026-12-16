@@ -223,6 +223,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             future: SleepPredictionService.predictOnline(
                               coffeeLogs: filteredCoffeeLogs,
                               sleepGoalHours: sleepGoalHours,
+                              // Only "Today" is a prediction for one night;
+                              // week/month are averages, so don't save those.
+                              saveForDay: _selectedPeriod == StatsPeriod.today
+                                  ? now
+                                  : null,
                             ),
                             initialData: SleepPredictionService.predict(
                               coffeeLogs: filteredCoffeeLogs,

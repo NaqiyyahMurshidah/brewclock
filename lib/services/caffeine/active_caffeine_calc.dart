@@ -29,6 +29,24 @@ class ActiveCaffeineCalc {
     return total;
   }
 
+  /// The next bedtime from [now]. [bedtimeMinutes] is minutes after midnight
+  /// (1380 = 11:00 PM), as saved on the Goals screen.
+  /// If today's bedtime has already passed, it is tomorrow's.
+  static DateTime nextBedtime({
+    required DateTime now,
+    required int bedtimeMinutes,
+  }) {
+    final DateTime todayBedtime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: bedtimeMinutes));
+
+    return todayBedtime.isBefore(now)
+        ? todayBedtime.add(const Duration(days: 1))
+        : todayBedtime;
+  }
+
   static List<FlSpot> generateDecayCurve({
     required List<CaffeineLog> logs,
     required DateTime startTime,

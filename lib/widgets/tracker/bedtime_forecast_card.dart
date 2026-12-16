@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class BedtimeForecastCard extends StatelessWidget {
   final int caffeineLeft; //caffeine amount left in the body
   final String bedTime;
+  final String? predictedSleep; // e.g. "6h 57m" from the ML model
 
   const BedtimeForecastCard({
     super.key,
     required this.caffeineLeft,
     required this.bedTime,
+    this.predictedSleep,
   });
 
   @override
@@ -51,6 +53,17 @@ class BedtimeForecastCard extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if (predictedSleep != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  "Predicted sleep: $predictedSleep",
+                  style: const TextStyle(
+                    color: Color(0xFFD8B17B),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ],
           ),
 

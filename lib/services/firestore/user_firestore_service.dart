@@ -12,7 +12,7 @@ class UserFirestoreService {
       'name': name,
       'email': email,
       'caffeineLimit':null,
-      'preferredBedTime' : null,
+      'preferredBedtime' : null,
       'sleepGoal' : null,
       'createdAt' : FieldValue.serverTimestamp(),
     });

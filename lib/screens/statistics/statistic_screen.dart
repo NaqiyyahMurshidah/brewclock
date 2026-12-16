@@ -1,6 +1,5 @@
 import 'package:brewclock/widgets/statistics/period_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
 import '../../models/sleep_log.dart';
@@ -112,24 +111,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               durationText = "${hours}h ${minutes}m";
             }
 
-            // CAFFEINE CHART
-            final List<FlSpot> caffeineSpots = List.generate(7, (index) {
-              final DateTime day = now.subtract(Duration(days: 6 - index));
-
-              final int total = filteredCoffeeLogs
-                  .where(
-                    (log) =>
-                        log.consumedAt.year == day.year &&
-                        log.consumedAt.month == day.month &&
-                        log.consumedAt.day == day.day,
-                  )
-                  .fold<int>(0, (sum, log) => sum + log.caffeineMg);
-
-              return FlSpot(index.toDouble(), total.toDouble());
-            });
-
-            // AVERAGE CAFFEINE
-            final double avgCaffeine = StatisticsService.averageCaffeine(
+            // AVERAGE CAFFEINE PER DAY (days with coffee in this period)
+            final double avgCaffeine = StatisticsService.averagePerDay(
               filteredCoffeeLogs,
             );
 
@@ -142,27 +125,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               filteredCoffeeLogs,
               topDrink,
             );
-
-            // SLEEP CHART
-            final List<FlSpot> sleepSpots = List.generate(7, (index) {
-              final DateTime day = now.subtract(Duration(days: 6 - index));
-
-              final daySleepLogs = filteredSleepLogs.where((log) {
-                return log.wakeTime.year == day.year &&
-                    log.wakeTime.month == day.month &&
-                    log.wakeTime.day == day.day;
-              }).toList();
-
-              if (daySleepLogs.isEmpty) {
-                return FlSpot(index.toDouble(), 0);
-              }
-
-              final SleepLog sleepLog = daySleepLogs.last;
-
-              final double sleepHours = sleepLog.duration.inMinutes / 60.0;
-
-              return FlSpot(index.toDouble(), sleepHours);
-            });
 
             // UI
             return Scaffold(
@@ -333,9 +295,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       const SizedBox(height: 22),
 
                       // CAFFEINE VS SLEEP
-                      CaffSleepChartCard(
-                        caffeineSpots: caffeineSpots,
-                        sleepSpots: sleepSpots,
+                      _buildChart(
+                        coffeeLogs: coffeeLogs,
+                        sleepLogs: sleepLogs,
+                        now: now,
                       ),
 
                       const SizedBox(height: 22),
@@ -348,6 +311,105 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         );
       },
     );
+  }
+
+  // CAFFEINE VS SLEEP CHART
+  /// Today: by clock (12 AM – 12 AM). Weekly: by day (Mon–Sun).
+  /// Monthly: by month (Jan–Dec).
+  Widget _buildChart({
+    required List<CaffeineLog> coffeeLogs,
+    required List<SleepLog> sleepLogs,
+    required DateTime now,
+  }) {
+    switch (_selectedPeriod) {
+      case StatsPeriod.today:
+        // Points every 30 min: index 0 = 12 AM, 12 = 6 AM, 48 = 12 AM
+        final List<double> caffeine = StatisticsService.caffeineByClock(
+          logs: coffeeLogs,
+          now: now,
+        );
+        final double nowX = (now.hour * 60 + now.minute) / 30;
+        const Map<int, String> clockLabels = {
+          0: "12AM",
+          12: "6AM",
+          24: "12PM",
+          36: "6PM",
+          48: "12AM",
+        };
+
+        return StreamBuilder<int>(
+          stream: UserProfileService.getPreferredBedtimesStream(),
+          initialData: 1380,
+          builder: (context, bedtimeSnapshot) {
+            final bands = StatisticsService.sleepBandsToday(
+              sleepLogs: sleepLogs,
+              now: now,
+              bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
+            );
+            return CaffSleepChartCard(
+              subtitle: "Today",
+              caffeineLabel: "Caffeine in body (mg)",
+              caffeineMg: caffeine,
+              caffeineForecastFrom: nowX.floor(),
+              nowX: nowX,
+              bands: [
+                for (final band in bands)
+                  ChartBand(
+                    startX: band.startHour * 2,
+                    endX: band.endHour * 2,
+                    planned: band.planned,
+                  ),
+              ],
+              gridEvery: 6, // every 3 hours
+              xLabels: [for (int i = 0; i <= 48; i++) clockLabels[i] ?? ""],
+            );
+          },
+        );
+
+      case StatsPeriod.week:
+        final List<DateTime> days = StatisticsService.chartDays(
+          now: now,
+          period: "week",
+        );
+        const List<String> weekLetters = ["M", "T", "W", "T", "F", "S", "S"];
+        return CaffSleepChartCard(
+          subtitle: "This week",
+          caffeineMg: StatisticsService.dailyCaffeine(
+            logs: coffeeLogs,
+            days: days,
+            now: now,
+          ),
+          sleepHours: StatisticsService.dailySleepHours(
+            logs: sleepLogs,
+            days: days,
+          ),
+          xLabels: [for (final day in days) weekLetters[day.weekday - 1]],
+        );
+
+      case StatsPeriod.month:
+        return CaffSleepChartCard(
+          subtitle: "${now.year} · avg per day",
+          caffeineMg: StatisticsService.caffeineByMonth(
+            logs: coffeeLogs,
+            now: now,
+          ),
+          sleepHours: StatisticsService.sleepByMonth(logs: sleepLogs, now: now),
+          xLabels: const [
+            "J",
+            "F",
+            "M",
+            "A",
+            "M",
+            "J",
+            "J",
+            "A",
+            "S",
+            "O",
+            "N",
+            "D",
+          ],
+        );
+    }
   }
 }
 

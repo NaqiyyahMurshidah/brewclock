@@ -31,7 +31,7 @@ class TopDrinkCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Text(
-                  "Avg Caffeine Intake : ",
+                  "Avg per day : ",
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -40,7 +40,7 @@ class TopDrinkCard extends StatelessWidget {
                 ),
                 SizedBox(width: 23),
                 Text(
-                  "$avgCaffeine",
+                  "$avgCaffeine mg",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,

@@ -15,19 +15,17 @@ import 'package:http/http.dart' as http;
 import 'sleep_predictor.dart';
 
 class SleepApiService {
+  /// The online Flask server on Render (used by default).
+  static const String renderUrl = 'https://brewclock.onrender.com';
+
   /// Where the Flask server is.
-  /// - Online (e.g. Render): run the app with
-  ///     flutter run --dart-define=SLEEP_API_URL=https://your-app.onrender.com
-  /// - Local, Android emulator: 10.0.2.2 means "the computer running the emulator"
-  /// - Local, iOS simulator / macOS: 127.0.0.1
+  /// - Default: the Render server above, so a plain `flutter run` uses it.
+  /// - To test a server running on your Mac (python3 app.py) instead:
+  ///     Android emulator:  flutter run --dart-define=SLEEP_API_URL=http://10.0.2.2:5001
+  ///     iOS simulator:     flutter run --dart-define=SLEEP_API_URL=http://127.0.0.1:5001
   static String get baseUrl {
     const String fromBuild = String.fromEnvironment('SLEEP_API_URL');
-    if (fromBuild.isNotEmpty) return fromBuild;
-
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:5001';
-    }
-    return 'http://127.0.0.1:5001';
+    return fromBuild.isNotEmpty ? fromBuild : renderUrl;
   }
 
   static const Duration _timeout = Duration(seconds: 5);

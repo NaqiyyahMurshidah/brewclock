@@ -14,7 +14,7 @@ void main() {
   test('sends the 9 inputs by name and uses the server answer', () async {
     Map<String, dynamic>? sent;
     SleepApiService.client = MockClient((request) async {
-      expect(request.url.path, '/predict');
+      expect(request.url.toString(), 'https://brewclock.onrender.com/predict');
       sent = jsonDecode(request.body) as Map<String, dynamic>;
       return http.Response(jsonEncode({'sleep_hours': 6.5}), 200);
     });

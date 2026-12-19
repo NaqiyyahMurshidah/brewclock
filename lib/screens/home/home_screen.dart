@@ -11,6 +11,7 @@ import '../../widgets/home/sleep_log_card.dart';
 import '../../services/caffeine/active_caffeine_calc.dart';
 import '../../services/firestore/user_profile_service.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,8 +33,8 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, coffeeSnapshot) {
         // While coffee logs are loading
         if (coffeeSnapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: Center(child: CircularProgressIndicator()),
           );
         }
@@ -41,11 +42,11 @@ class _HomeScreenState extends State<HomeScreen> {
         // If Firestore gives an error
         if (coffeeSnapshot.hasError) {
           return Scaffold(
-            backgroundColor: const Color(0xFF1A1411),
+            backgroundColor: AppColors.background,
             body: Center(
               child: Text(
                 "Failed to load coffee logs",
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
             ),
           );
@@ -90,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final int caffeineLimit = limitSnapshot.data ?? 400;
 
             return Scaffold(
-              backgroundColor: const Color(0xFF1A1411),
+              backgroundColor: AppColors.background,
 
               body: SafeArea(
                 child: ScrollConfiguration(
@@ -124,8 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                                   return Text(
                                     "Hello $name!",
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -135,10 +136,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                               const SizedBox(height: 8),
 
-                              const Text(
+                              Text(
                                 'Tuesday, 19th May',
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: AppColors.textSecondary,
                                   fontSize: 18,
                                 ),
                               ),

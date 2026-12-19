@@ -1,15 +1,30 @@
 import '../profile/edit_profile_screen.dart';
+import 'package:brewclock/widgets/profile/appearance_settings.dart';
 import 'package:brewclock/widgets/profile/logout_button.dart';
 import 'package:brewclock/widgets/profile/profile_header_card.dart';
 import 'package:brewclock/widgets/profile/profile_settings_card.dart';
-import 'package:brewclock/widgets/profile/profile_stat_card.dart';
+import 'package:brewclock/widgets/profile/profile_settings_tile.dart';
+import 'package:brewclock/widgets/profile/profile_stats_row.dart';
 import 'package:flutter/material.dart';
+import '../../models/user_profile.dart';
 import '../../screens/settings/goals_screen.dart';
+import '../../services/firestore/user_profile_service.dart';
+import 'help_about_screen.dart';
+import 'notifications_screen.dart';
+import 'privacy_data_screen.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  static const Color backgroundColor = Color(0xFF1A1411);
+  static Color get backgroundColor => AppColors.background;
+
+  void _openEditProfile(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +37,10 @@ class ProfileScreen extends StatelessWidget {
             physics: ClampingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
             children: [
-              const Text(
+              Text(
                 'Profile',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                 ),
@@ -33,43 +48,51 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              ProfileHeaderCard(
-                onEditProfile: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const EditProfileScreen(),
+              ProfileHeaderCard(onEditProfile: () => _openEditProfile(context)),
+
+              const SizedBox(height: 16),
+
+              // Real stats from the user's coffee and sleep logs
+              const ProfileStatsRow(),
+
+              const SizedBox(height: 16),
+
+              // How many health questions are answered (for sleep prediction)
+              StreamBuilder<UserProfile>(
+                stream: UserProfileService.getUserProfileStream(),
+                builder: (context, snapshot) {
+                  final UserProfile profile =
+                      snapshot.data ?? UserProfile.empty;
+
+                  final String subtitle = !snapshot.hasData
+                      ? 'Used for your sleep prediction'
+                      : profile.isComplete
+                      ? 'All 7 answered · used for sleep prediction'
+                      : '${profile.answeredCount} of 7 answered · tap to complete';
+
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: ProfileSettingsTile(
+                      icon: profile.isComplete
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      title: 'Health Details',
+                      subtitle: subtitle,
+                      onTap: () => _openEditProfile(context),
                     ),
                   );
                 },
               ),
 
-              const SizedBox(height: 16),
-
-              const Row(
-                children: [
-                  Expanded(
-                    child: ProfileStatCard(
-                      title: 'LOG STREAK',
-                      value: '2 days',
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: ProfileStatCard(
-                      title: 'AVG CAFFEINE',
-                      value: '64 mg',
-                    ),
-                  ),
-                ],
-              ),
-
               const SizedBox(height: 30),
 
-              const Text(
+              Text(
                 'Settings',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 23,
                   fontWeight: FontWeight.w600,
                 ),
@@ -87,26 +110,37 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
                 onNotificationsTap: () {
-                  // Navigate to notification settings.
-                },
-                onAccountTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const EditProfileScreen(),
+                      builder: (_) => const NotificationsScreen(),
                     ),
                   );
                 },
+                onAccountTap: () => _openEditProfile(context),
                 onPrivacyTap: () {
-                  // Navigate to privacy and data.
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PrivacyDataScreen(),
+                    ),
+                  );
                 },
               ),
 
               const SizedBox(height: 16),
 
+              // Day / Night / Match phone
+              const AppearanceTile(),
+
+              const SizedBox(height: 16),
+
               ProfileSettingsCard.help(
                 onHelpTap: () {
-                  // Navigate to help and about.
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const HelpAboutScreen()),
+                  );
                 },
               ),
 

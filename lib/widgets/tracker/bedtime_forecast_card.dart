@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class BedtimeForecastCard extends StatelessWidget {
   final int caffeineLeft; //caffeine amount left in the body
@@ -18,7 +19,7 @@ class BedtimeForecastCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -30,7 +31,7 @@ class BedtimeForecastCard extends StatelessWidget {
               Text(
                 "Bedtime Forecast",
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -39,7 +40,7 @@ class BedtimeForecastCard extends StatelessWidget {
               Text(
                 "$caffeineLeft mg",
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 34,
                   fontWeight: FontWeight.bold,
                 ),
@@ -48,7 +49,7 @@ class BedtimeForecastCard extends StatelessWidget {
               Text(
                 "still active at $bedTime",
                 style: TextStyle(
-                  color: Colors.white60,
+                  color: AppColors.textSecondary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -57,8 +58,8 @@ class BedtimeForecastCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   "Predicted sleep: $predictedSleep",
-                  style: const TextStyle(
-                    color: Color(0xFFD8B17B),
+                  style: TextStyle(
+                    color: AppColors.accent,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -71,11 +72,11 @@ class BedtimeForecastCard extends StatelessWidget {
           Container(
             width: 60,
             height: 60,
-            decoration: const BoxDecoration(
-              color: Color(0xFF4A3528),
+            decoration: BoxDecoration(
+              color: AppColors.cardRaised,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.bed, color: Color(0xFFD8B17B), size: 34),
+            child: Icon(Icons.bed, color: AppColors.accent, size: 34),
           ),
         ],
       ),

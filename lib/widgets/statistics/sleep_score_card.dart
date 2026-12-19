@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SleepScoreCard extends StatelessWidget {
   final int score;
@@ -10,6 +11,12 @@ class SleepScoreCard extends StatelessWidget {
   final double stars; // 0 - 5, in half stars
   final String? predictedSleep; // e.g. "6h 57m" from the ML model
 
+  // What the bedtime / wake / duration row shows, e.g. "LAST NIGHT · LOGGED"
+  // or "TONIGHT · PREDICTED", plus an optional hint under it.
+  final String? detailsLabel;
+  final String? detailsHint;
+  final bool detailsPredicted; // true = gold values (from the model)
+
   const SleepScoreCard({
     super.key,
     required this.score,
@@ -19,6 +26,9 @@ class SleepScoreCard extends StatelessWidget {
     required this.duration,
     required this.stars,
     this.predictedSleep,
+    this.detailsLabel,
+    this.detailsHint,
+    this.detailsPredicted = false,
     this.isExpanded = false,
   });
 
@@ -35,7 +45,7 @@ class SleepScoreCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
       ),
 
@@ -43,10 +53,10 @@ class SleepScoreCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //title
-          const Text(
+          Text(
             "Quality Score",
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -62,28 +72,37 @@ class SleepScoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "$score",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
+                    // shrinks a little on very small phones
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "$score",
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(width: 6),
+                          const SizedBox(width: 6),
 
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 10),
-                          child: Text(
-                            "/100",
-                            style: TextStyle(color: Colors.grey, fontSize: 26),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              "/100",
+                              style: TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 26,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -91,12 +110,12 @@ class SleepScoreCard extends StatelessWidget {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF30261F),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(Icons.bed, color: Color(0xFFD8B17B), size: 32),
+                child: Icon(Icons.bed, color: AppColors.accent, size: 32),
               ),
             ],
           ),
@@ -109,7 +128,7 @@ class SleepScoreCard extends StatelessWidget {
             Row(
               children: [
                 for (int i = 0; i < 5; i++)
-                  Icon(_starIcon(i), color: const Color(0xFFD8B17B), size: 24),
+                  Icon(_starIcon(i), color: AppColors.accent, size: 24),
               ],
             ),
 
@@ -117,34 +136,64 @@ class SleepScoreCard extends StatelessWidget {
 
             Text(
               quality,
-              style: const TextStyle(color: Colors.white70, fontSize: 18),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 18),
             ),
 
             if (predictedSleep != null) ...[
               const SizedBox(height: 4),
               Text(
                 "Predicted sleep: $predictedSleep",
-                style: const TextStyle(color: Colors.white54, fontSize: 13),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
             ],
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
+
+            if (detailsLabel != null) ...[
+              Text(
+                detailsLabel!,
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
 
             Row(
               children: [
                 Expanded(
-                  child: _InfoBox(title: "BEDTIME", value: bedtime),
+                  child: _InfoBox(
+                    title: "BEDTIME",
+                    value: bedtime,
+                    predicted: detailsPredicted,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _InfoBox(title: "WAKE", value: wakeTime),
+                  child: _InfoBox(
+                    title: "WAKE",
+                    value: wakeTime,
+                    predicted: detailsPredicted,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _InfoBox(title: "DURATION", value: duration),
+                  child: _InfoBox(
+                    title: "DURATION",
+                    value: duration,
+                    predicted: detailsPredicted,
+                  ),
                 ),
               ],
             ),
+
+            if (detailsHint != null)
+              Text(
+                detailsHint!,
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              ),
           ],
         ],
       ),
@@ -155,15 +204,20 @@ class SleepScoreCard extends StatelessWidget {
 class _InfoBox extends StatelessWidget {
   final String title;
   final String value;
+  final bool predicted; // gold = from the model, white = logged
 
-  const _InfoBox({required this.title, required this.value});
+  const _InfoBox({
+    required this.title,
+    required this.value,
+    this.predicted = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 82,
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
       ),
 
@@ -172,17 +226,21 @@ class _InfoBox extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
           ),
 
           const SizedBox(height: 6),
 
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              predicted ? "~$value" : value,
+              maxLines: 1,
+              style: TextStyle(
+                color: predicted ? AppColors.accent : AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

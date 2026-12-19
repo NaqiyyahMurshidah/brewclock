@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 enum StatsPeriod { today, week, month }
 
@@ -18,7 +19,7 @@ class PeriodSelector extends StatelessWidget {
     return Container(
       height: 60,
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
@@ -52,23 +53,18 @@ class PeriodSelector extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected 
-          ? const Color(0xFFD8B17B)
-          : Colors.transparent,
+          color: selected ? AppColors.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
-      child: Center(
-        child: Text(
-          title,
-          style: TextStyle(
-            color: selected
-                ? const Color(0xFF1A1411)
-                : Colors.white,
-            fontWeight: FontWeight.w600,
+        child: Center(
+          child: Text(
+            title,
+            style: TextStyle(
+              color: selected ? AppColors.onAccent : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-      ),
-
       ),
     );
   }

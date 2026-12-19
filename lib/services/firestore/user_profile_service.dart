@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../models/user_profile.dart';
+
 class UserProfileService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -104,6 +106,50 @@ class UserProfileService {
       'preferredBedtime': preferredBedTime,
     }, SetOptions(merge: true));
   }
+
+  //=========================================
+  // health details (used by sleep prediction)
+  static Stream<UserProfile> getUserProfileStream() {
+    final user = currentUser;
+
+    if (user == null) {
+      return Stream.value(UserProfile.empty);
+    }
+
+    return userDocument.snapshots().map((document) {
+      return UserProfile.fromMap(document.data());
+    });
+  }
+
+  static Future<UserProfile> getUserProfile() async {
+    if (currentUser == null) return UserProfile.empty;
+
+    final document = await userDocument.get();
+    return UserProfile.fromMap(document.data());
+  }
+
+  static Future<void> saveHealthDetails(UserProfile profile) async {
+    if (currentUser == null) return;
+
+    await userDocument.set({
+      ...profile.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  //=========================
+  // account (name and email)
+  static Future<void> updateName(String name) async {
+    if (currentUser == null) return;
+
+    await userDocument.set({
+      'name': name,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// The email the user signed in with (from Firebase Auth).
+  static String get signInEmail => currentUser?.email ?? "";
 
   //=========
   //get name

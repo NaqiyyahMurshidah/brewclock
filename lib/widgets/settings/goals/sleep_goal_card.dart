@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SleepGoalCard extends StatelessWidget {
   final int sleepGoal;
@@ -10,10 +11,9 @@ class SleepGoalCard extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const Color _backgroundColor = Color(0xFF1A1411);
-  static const Color _cardColor = Color(0xFF30261F);
-  static const Color _accentColor = Color(0xFFD8A15B);
-  static const Color _secondaryText = Color(0xFFB8A99F);
+  static Color get _cardColor => AppColors.card;
+  static Color get _accentColor => AppColors.accent;
+  static Color get _secondaryText => AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +31,14 @@ class SleepGoalCard extends StatelessWidget {
             children: [
               const _SleepIcon(),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Sleep Goal',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,7 +78,9 @@ class SleepGoalCard extends StatelessWidget {
                         child: Text(
                           '${hours}h',
                           style: TextStyle(
-                            color: selected ? _backgroundColor : _secondaryText,
+                            color: selected
+                                ? AppColors.onAccent
+                                : _secondaryText,
                             fontSize: 15,
                             fontWeight: selected
                                 ? FontWeight.bold
@@ -106,10 +108,8 @@ class _SleepIcon extends StatelessWidget {
     return Container(
       width: 52,
       height: 52,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(Icons.bed_outlined, color: SleepGoalCard._accentColor),
+      decoration: BoxDecoration(shape: BoxShape.circle),
+      child: Icon(Icons.bed_outlined, color: SleepGoalCard._accentColor),
     );
   }
 }
@@ -124,13 +124,13 @@ class _SleepValuePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
       decoration: BoxDecoration(
-        color: const Color(0xFF49382E),
+        color: AppColors.cardRaised,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: AppColors.textPrimary,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),

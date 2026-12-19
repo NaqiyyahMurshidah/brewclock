@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class GoalsSummaryCards extends StatelessWidget {
   final int caffeineLimit;
@@ -10,9 +11,9 @@ class GoalsSummaryCards extends StatelessWidget {
     required this.sleepGoal,
   });
 
-  static const Color _cardColor = Color(0xFF30261F);
-  static const Color _accentColor = Color(0xFFD8A15B);
-  static const Color _secondaryText = Color(0xFFB8A99F);
+  static Color get _cardColor => AppColors.card;
+  static Color get _accentColor => AppColors.accent;
+  static Color get _secondaryText => AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +73,7 @@ class _SummaryCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: GoalsSummaryCards._secondaryText,
                     fontSize: 12,
                   ),
@@ -83,8 +84,8 @@ class _SummaryCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ActiveCaffeineCard extends StatelessWidget {
   final int caffeine;
@@ -27,7 +28,7 @@ class ActiveCaffeineCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Padding(
@@ -40,11 +41,11 @@ class ActiveCaffeineCard extends StatelessWidget {
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       "Active Caffeine",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
                       ),
@@ -54,7 +55,7 @@ class ActiveCaffeineCard extends StatelessWidget {
 
                     Text(
                       "Estimated caffeine remaining",
-                      style: TextStyle(color: Colors.white70),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -64,10 +65,13 @@ class ActiveCaffeineCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(30)),
                     border: Border.fromBorderSide(
-                      BorderSide(color: Colors.white24),
+                      BorderSide(color: AppColors.faint(.24)),
                     ),
                   ),
-                  child: Text(level, style: TextStyle(color: Colors.white70)),
+                  child: Text(
+                    level,
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
               ],
             ),
@@ -90,19 +94,19 @@ class ActiveCaffeineCard extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 12,
-                        backgroundColor: Colors.white12,
-                        valueColor: AlwaysStoppedAnimation(Color(0xFFD8A15B)),
+                        backgroundColor: AppColors.faint(.12),
+                        valueColor: AlwaysStoppedAnimation(AppColors.accent),
                       ),
                     ),
 
                     Column(
                       mainAxisSize: MainAxisSize.min,
 
-                      children:  [
+                      children: [
                         Text(
                           "$caffeine",
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 42,
                             fontWeight: FontWeight.bold,
                           ),
@@ -113,7 +117,7 @@ class ActiveCaffeineCard extends StatelessWidget {
                         Text(
                           "MG ACTIVE",
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: AppColors.textSecondary,
                             letterSpacing: 2,
                           ),
                         ),
@@ -123,7 +127,7 @@ class ActiveCaffeineCard extends StatelessWidget {
                         Text(
                           level,
                           style: TextStyle(
-                            color: Color(0xFFD8A15B),
+                            color: AppColors.accent,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

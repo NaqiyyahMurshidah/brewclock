@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../widgets/common/choice_tiles.dart';
 import '../../widgets/common/selection_card.dart';
 import '../../services/caffeine/caffeine_calculator.dart';
 import '../../models/coffee_log.dart';
 import '../log_coffee/done_log_screen.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class HomeLogCoffee extends StatefulWidget {
   const HomeLogCoffee({super.key});
@@ -22,8 +24,8 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
   final TextEditingController _customNameController = TextEditingController();
   final TextEditingController _customMgController = TextEditingController();
 
-  static const TextStyle _sectionStyle = TextStyle(
-    color: Colors.white,
+  static TextStyle get _sectionStyle => TextStyle(
+    color: AppColors.textPrimary,
     fontSize: 20,
     fontWeight: FontWeight.w600,
   );
@@ -55,12 +57,15 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
         (!_isCustom || _customValid);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Log Coffee", style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF1A1411),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
+          "Log Coffee",
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        backgroundColor: AppColors.background,
       ),
       body: SafeArea(
         child: ScrollConfiguration(
@@ -70,49 +75,43 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
             child: ListView(
               children: [
                 // Preparation
-                const Text("Preparation :", style: _sectionStyle),
+                Text("Preparation :", style: _sectionStyle),
                 const SizedBox(height: 12),
 
-                Row(
-                  children: [
-                    Expanded(child: _prepCard(HomePrep.instant)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _prepCard(HomePrep.ground)),
-                  ],
+                ChoiceTileGrid(
+                  names: [for (final prep in _prepOrder) prep.name],
+                  selected: selectedPrep?.name,
+                  label: (name) => HomePrep.values.byName(name).label,
+                  detail: (name) =>
+                      "by ${HomePrep.values.byName(name).unitLabel}",
+                  onTap: (name) => _selectPrep(HomePrep.values.byName(name)),
                 ),
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    Expanded(child: _prepCard(HomePrep.sachet)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _prepCard(HomePrep.capsule)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                _prepCard(HomePrep.espresso),
 
                 // Brand
                 if (selectedPrep != null) ...[
                   const SizedBox(height: 28),
-                  const Text("Brand :", style: _sectionStyle),
+                  Text("Brand :", style: _sectionStyle),
                   const SizedBox(height: 12),
 
-                  ...[
-                    ...CaffeineCalculator.brandsFor(selectedPrep!),
-                    CaffeineCalculator.customBrand,
-                  ].map((brand) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _brandCard(brand),
-                    );
-                  }),
+                  ChoiceTileGrid(
+                    names: CaffeineCalculator.brandsFor(selectedPrep!),
+                    selected: selectedBrand,
+                    detail: (brand) =>
+                        "${CaffeineCalculator.homeMgPerUnit(selectedPrep!, brand)}"
+                        " mg per ${selectedPrep!.unitLabel}",
+                    onTap: _selectBrand,
+                  ),
+                  const SizedBox(height: 22),
+                  OtherChoiceButton(
+                    title: "Another brand",
+                    selected: _isCustom,
+                    onTap: () => _selectBrand(CaffeineCalculator.customBrand),
+                  ),
                 ],
 
                 //custom caffeien inputs
                 if (selectedPrep != null && _isCustom) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 16),
                   _customField(
                     controller: _customNameController,
                     label: "Brand name (optional)",
@@ -134,15 +133,15 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                         : null,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     "Check the packaging, or enter your best estimate.",
-                    style: TextStyle(color: Colors.white54, fontSize: 13),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
                 ],
 
                 // Amount
                 if (selectedPrep != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 24),
                   Text(
                     "${_capitalize(selectedPrep!.unitLabel)} Amount :",
                     style: _sectionStyle,
@@ -177,7 +176,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
 
                 // Time
                 const SizedBox(height: 24),
-                const Text("Time :", style: _sectionStyle),
+                Text("Time :", style: _sectionStyle),
                 const SizedBox(height: 12),
 
                 InkWell(
@@ -188,7 +187,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                     height: 65,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3A291F),
+                      color: AppColors.cardRaised,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -198,15 +197,15 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                           selectedTime == null
                               ? "Select time"
                               : selectedTime!.format(context),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.access_time,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 28,
                         ),
                       ],
@@ -241,14 +240,14 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 16),
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
+        labelStyle: TextStyle(color: AppColors.textSecondary),
         errorText: errorText,
         filled: true,
-        fillColor: const Color(0xFF3A291F),
+        fillColor: AppColors.cardRaised,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 18,
@@ -259,40 +258,39 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: Colors.white54),
+          borderSide: BorderSide(color: AppColors.textMuted),
         ),
       ),
     );
   }
 
-  Widget _prepCard(HomePrep prep) {
-    return SelectionCard(
-      label: prep.label,
-      selected: selectedPrep == prep,
-      onTap: () {
-        setState(() {
-          selectedPrep = selectedPrep == prep ? null : prep;
+  // Most common at home first
+  static const List<HomePrep> _prepOrder = [
+    HomePrep.instant,
+    HomePrep.sachet,
+    HomePrep.ground,
+    HomePrep.capsule,
+    HomePrep.espresso,
+  ];
 
-          // brands and units differ per prep, so reset both
-          selectedBrand = null;
-          selectedAmount = null;
-          _customNameController.clear();
-          _customMgController.clear();
-        });
-      },
-    );
+  void _selectPrep(HomePrep prep) {
+    setState(() {
+      selectedPrep = selectedPrep == prep ? null : prep;
+
+      // brands and units differ per prep, so reset both
+      selectedBrand = null;
+      selectedAmount = null;
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
-  Widget _brandCard(String brand) {
-    return SelectionCard(
-      label: brand,
-      selected: selectedBrand == brand,
-      onTap: () {
-        setState(() {
-          selectedBrand = selectedBrand == brand ? null : brand;
-        });
-      },
-    );
+  void _selectBrand(String brand) {
+    setState(() {
+      selectedBrand = selectedBrand == brand ? null : brand;
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
   Future<void> _pickTime() async {
@@ -381,6 +379,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
           builder: (context) => DoneLogScreen(
             drinkName: log.drinkName ?? "Coffee",
             caffeineMg: log.caffeineMg,
+            consumedAt: log.consumedAt,
           ),
         ),
         result: true,

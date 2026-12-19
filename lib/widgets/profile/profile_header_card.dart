@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:brewclock/services/firestore/user_profile_service.dart';
 import 'package:brewclock/services/firestore/profile_image_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   final VoidCallback onEditProfile;
@@ -13,7 +14,7 @@ class ProfileHeaderCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF30261F),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -25,14 +26,14 @@ class ProfileHeaderCard extends StatelessWidget {
 
               return CircleAvatar(
                 radius: 46,
-                backgroundColor: const Color(0xFFE7E3DF),
+                backgroundColor: AppColors.cardRaised,
 
                 backgroundImage: imageUrl != null && imageUrl.isNotEmpty
                     ? NetworkImage(imageUrl)
                     : null,
 
                 child: imageUrl == null || imageUrl.isEmpty
-                    ? const Icon(Icons.person, color: Colors.black54, size: 46)
+                    ? Icon(Icons.person, color: AppColors.textMuted, size: 46)
                     : null,
               );
             },
@@ -40,7 +41,7 @@ class ProfileHeaderCard extends StatelessWidget {
 
           // CircleAvatar(
           //   radius: 46,
-          //   backgroundColor: const Color(0xFFE7E3DF),
+          //   backgroundColor: AppColors.cardRaised,
           //   backgroundImage: NetworkImage(imageUrl),
           // ),
           const SizedBox(width: 16),
@@ -56,8 +57,8 @@ class ProfileHeaderCard extends StatelessWidget {
 
                     return Text(
                       name,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                       ),
@@ -76,8 +77,8 @@ class ProfileHeaderCard extends StatelessWidget {
                       email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFB8A99C),
+                      style: TextStyle(
+                        color: AppColors.textMuted,
                         fontSize: 14,
                       ),
                     );
@@ -92,8 +93,8 @@ class ProfileHeaderCard extends StatelessWidget {
           OutlinedButton(
             onPressed: onEditProfile,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFD8A15B),
-              side: const BorderSide(color: Color(0xFFD8A15B)),
+              foregroundColor: AppColors.accent,
+              side: BorderSide(color: AppColors.accent),
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),

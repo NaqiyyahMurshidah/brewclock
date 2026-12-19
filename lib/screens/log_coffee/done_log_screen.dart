@@ -1,95 +1,74 @@
 import 'package:flutter/material.dart';
 
+import '../../models/coffee_log.dart';
+import '../../services/caffeine/active_caffeine_calc.dart';
+import '../../services/caffeine/caffeine_curve.dart';
+import '../../services/firestore/coffee_firestore_service.dart';
+import '../../services/firestore/user_profile_service.dart';
+import '../../services/statistics_service.dart';
+import '../../theme/app_colors.dart';
+import '../../widgets/log_coffee/log_confirmation.dart';
+
+/// Shown after a coffee is saved. Reads today's logs, the caffeine limit
+/// and bedtime, and shows them with LogConfirmation.
 class DoneLogScreen extends StatelessWidget {
   final int caffeineMg;
   final String drinkName;
+  final DateTime? consumedAt;
 
   const DoneLogScreen({
     super.key,
     required this.caffeineMg,
     required this.drinkName,
+    this.consumedAt,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            children: [
-              const Spacer(),
+      backgroundColor: AppColors.background,
+      body: StreamBuilder<List<CaffeineLog>>(
+        stream: CoffeeFirestoreService.getCoffeeLogs(),
+        builder: (context, logsSnapshot) => StreamBuilder<int>(
+          stream: UserProfileService.getCaffeineLimitStream(),
+          initialData: 400,
+          builder: (context, limitSnapshot) => StreamBuilder<int>(
+            stream: UserProfileService.getPreferredBedtimesStream(),
+            initialData: 1380,
+            builder: (context, bedtimeSnapshot) {
+              final DateTime now = DateTime.now();
+              final List<CaffeineLog>? logs = logsSnapshot.data;
 
-              // Celebration icon
-              Container(
-                width: 95,
-                height: 95,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3B2A20),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFD8A15B), width: 2),
-                ),
-                child: const Center(
-                  child: Text("🎉", style: TextStyle(fontSize: 50)),
-                ),
-              ),
+              final int todayFromLogs = logs == null
+                  ? 0
+                  : StatisticsService.filterLogs(
+                      logs: logs,
+                      now: now,
+                      period: "today",
+                    ).fold(0, (sum, log) => sum + log.caffeineMg);
 
-              const SizedBox(height: 24),
-
-              const Text(
-                "Coffee Logged!",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              Text(
-                "$drinkName successfully logged",
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
-              ),
-
-              const SizedBox(height: 6),
-
-              Text(
-                "$caffeineMg mg caffeine",
-                style: const TextStyle(
-                  color: Color(0xFFD8A15B),
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 35),
-
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFD8A15B),
-                    side: const BorderSide(color: Color(0xFFD8A15B)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: const Text(
-                    "Back to Home",
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-            ],
+              return LogConfirmation(
+                drinkName: drinkName,
+                caffeineMg: caffeineMg,
+                consumedAt: consumedAt,
+                // at least this drink, even before the logs load
+                todayMg: todayFromLogs < caffeineMg
+                    ? caffeineMg
+                    : todayFromLogs,
+                limitMg: limitSnapshot.data ?? 400,
+                curve: logs == null
+                    ? null
+                    : CaffeineCurve.build(
+                        logs: logs,
+                        now: now,
+                        bedtime: ActiveCaffeineCalc.nextBedtime(
+                          now: now,
+                          bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
+                        ),
+                      ),
+                onDone: () => Navigator.pop(context),
+              );
+            },
           ),
         ),
       ),

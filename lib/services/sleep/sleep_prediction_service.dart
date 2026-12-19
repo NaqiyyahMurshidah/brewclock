@@ -32,8 +32,8 @@ class SleepProfile {
     required this.sleepQuality,
   });
 
-  // TODO(Step 4): replace with the user's real answers from their profile.
-  // The app doesn't ask for these yet, so these are typical survey values.
+  // Typical survey values. Used for any health question the user hasn't
+  // answered in Edit Profile (see UserProfile.toSleepProfile).
   static const placeholder = SleepProfile(
     age: 22,
     gender: Gender.female,

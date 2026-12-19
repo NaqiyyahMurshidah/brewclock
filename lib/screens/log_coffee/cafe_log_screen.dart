@@ -4,6 +4,9 @@ import '../../models/coffee_log.dart';
 import '../../services/caffeine/caffeine_calculator.dart';
 import '../log_coffee/done_log_screen.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
+import '../../services/statistics_service.dart';
+import '../../widgets/log_coffee/drink_picker.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class CafeLogCoffee extends StatefulWidget {
   const CafeLogCoffee({super.key});
@@ -18,14 +21,16 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
   int? selectedQuantity; // shots or servings, depending on the drink
   TimeOfDay? selectedTime;
 
+  // For "Your usual": read once, not on every rebuild
+  final Stream<List<CaffeineLog>> _coffeeLogs =
+      CoffeeFirestoreService.getCoffeeLogs();
+
   // custom "Other" inputs
   final TextEditingController _customNameController = TextEditingController();
   final TextEditingController _customMgController = TextEditingController();
 
-  static const TextStyle _sectionStyle = TextStyle(
-    color: Colors.white,
-    fontSize: 20,
-  );
+  static TextStyle get _sectionStyle =>
+      TextStyle(color: AppColors.textPrimary, fontSize: 20);
 
   @override
   void dispose() {
@@ -61,12 +66,15 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
         (!_isCustom || _customValid);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1411),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Log Coffee", style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF1A1411),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        title: Text(
+          "Log Coffee",
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        backgroundColor: AppColors.background,
       ),
       body: SafeArea(
         child: ScrollConfiguration(
@@ -77,11 +85,21 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
               children: [
                 const SizedBox(height: 10),
 
-                const Text("Pick a drink : ", style: _sectionStyle),
+                Text("Pick a drink : ", style: _sectionStyle),
                 const SizedBox(height: 10),
 
-                // Drink cards, two per row, built from the calculator table
-                ..._buildDrinkRows(),
+                // Your usual drinks, then groups, then "Another drink"
+                StreamBuilder<List<CaffeineLog>>(
+                  stream: _coffeeLogs,
+                  builder: (context, snapshot) => DrinkPicker(
+                    selected: selectedDrink,
+                    onTap: _selectDrink,
+                    usual: StatisticsService.usualDrinks(
+                      snapshot.data ?? const [],
+                      known: CaffeineCalculator.cafeDrinkNames,
+                    ),
+                  ),
+                ),
 
                 // Custom inputs
                 if (_isCustom) ...[
@@ -106,16 +124,16 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                         : null,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     "Check the cafe menu or packaging, or enter your best estimate.",
-                    style: TextStyle(color: Colors.white54, fontSize: 13),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
                 ],
 
                 const SizedBox(height: 20),
 
                 // Size (saved to the log; does not change the caffeine)
-                const Text("Size : ", style: _sectionStyle),
+                Text("Size : ", style: _sectionStyle),
                 const SizedBox(height: 10),
 
                 Row(
@@ -150,7 +168,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                 const SizedBox(height: 20),
 
                 // Time
-                const Text("Time : ", style: _sectionStyle),
+                Text("Time : ", style: _sectionStyle),
                 const SizedBox(height: 10),
 
                 InkWell(
@@ -161,7 +179,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                     height: 65,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3A291F),
+                      color: AppColors.cardRaised,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
@@ -171,15 +189,15 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                           selectedTime == null
                               ? "Select time"
                               : selectedTime!.format(context),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.access_time,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 28,
                         ),
                       ],
@@ -196,8 +214,8 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                   child: ElevatedButton(
                     onPressed: canLogCoffee ? _addCoffee : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD8B17B),
-                      foregroundColor: const Color(0xFF1A1411),
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: AppColors.onAccent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -220,65 +238,21 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
     );
   }
 
-  // ---------- drink grid ----------
+  // ---------- drink choice ----------
 
-  List<Widget> _buildDrinkRows() {
-    final List<String> names = CaffeineCalculator.cafeDrinkNamesWithCustom;
-    final List<Widget> rows = [];
-
-    for (int i = 0; i < names.length; i += 2) {
-      final bool hasSecond = i + 1 < names.length;
-
-      rows.add(
-        Row(
-          children: [
-            Expanded(child: _drinkCard(names[i])),
-            const SizedBox(width: 12),
-            Expanded(
-              child: hasSecond ? _drinkCard(names[i + 1]) : const SizedBox(),
-            ),
-          ],
-        ),
-      );
-      rows.add(const SizedBox(height: 10));
-    }
-
-    return rows;
-  }
-
-  Widget _drinkCard(String name) {
+  void _selectDrink(String name) {
     final CafeDrink? data = CaffeineCalculator.cafeDrink(name);
+    setState(() {
+      selectedDrink = selectedDrink == name ? null : name;
 
-    void onTap() {
-      setState(() {
-        selectedDrink = selectedDrink == name ? null : name;
+      // pre-fill the quantity (e.g. Flat White = 2 shots)
+      selectedQuantity = (selectedDrink == null || data == null)
+          ? null
+          : data.defaultQuantity;
 
-        // pre-fill the quantity (e.g. Flat White = 2 shots)
-        selectedQuantity = (selectedDrink == null || data == null)
-            ? null
-            : data.defaultQuantity;
-
-        _customNameController.clear();
-        _customMgController.clear();
-      });
-    }
-
-    // "Other" has no fixed caffeine value to show
-    if (data == null) {
-      return SelectionCard(
-        label: name,
-        selected: selectedDrink == name,
-        onTap: onTap,
-      );
-    }
-
-    return SelectionCard(
-      label: name,
-      value: data.mgPerUnit * data.defaultQuantity,
-      unit: "mg",
-      selected: selectedDrink == name,
-      onTap: onTap,
-    );
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
   Widget _sizeCard(String label, int oz) {
@@ -309,7 +283,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
         duration: const Duration(milliseconds: 200),
         height: 50,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFD8B17B) : const Color(0xFF3A291F),
+          color: isSelected ? AppColors.accent : AppColors.cardRaised,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Center(
@@ -318,7 +292,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: isSelected ? const Color(0xFF1A1411) : Colors.white,
+              color: isSelected ? AppColors.onAccent : AppColors.textPrimary,
             ),
           ),
         ),
@@ -335,14 +309,14 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 16),
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
+        labelStyle: TextStyle(color: AppColors.textSecondary),
         errorText: errorText,
         filled: true,
-        fillColor: const Color(0xFF3A291F),
+        fillColor: AppColors.cardRaised,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 18,
@@ -353,7 +327,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: Colors.white54),
+          borderSide: BorderSide(color: AppColors.textMuted),
         ),
       ),
     );
@@ -458,6 +432,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
           builder: (context) => DoneLogScreen(
             drinkName: log.drinkName ?? "Coffee",
             caffeineMg: log.caffeineMg,
+            consumedAt: log.consumedAt,
           ),
         ),
         result: true,

@@ -58,6 +58,23 @@ class CaffeineCalculator {
   //drink name for cafe
   static List<String> get cafeDrinkNames => _cafeDrinks.keys.toList();
 
+  /// The cafe drinks in groups, for the Log Coffee screen. Every drink in
+  /// the table above appears in exactly one group (checked by a test).
+  static const Map<String, List<String>> cafeDrinkGroups = {
+    "Espresso": ["Espresso", "Double Espresso", "Americano", "Long Black"],
+    "Milk coffee": [
+      "Latte",
+      "Cappuccino",
+      "Flat White",
+      "Mocha",
+      "Vanilla Latte",
+      "French Vanilla",
+      "Caramel Macchiato",
+    ],
+    "Local": ["White Coffee", "Kopi Peng", "Cham"],
+    "Brewed & cold": ["Pour Over", "Cold Brew"],
+  };
+
   //label of
 
   static int calculateCafeCoffee({
@@ -124,6 +141,14 @@ class CaffeineCalculator {
 
     return (product.mg * amount / product.perUnit).round();
   }
+
+  /// Caffeine in one unit the user picks (1 sachet, 1 teaspoon, 1 shot...),
+  /// for the labels on the brand tiles.
+  static int homeMgPerUnit(HomePrep prep, String brand) => calculateHomeCoffee(
+    prep: prep,
+    brand: brand,
+    amount: prep.amountMultiplier,
+  );
 
   static List<String> brandsFor(HomePrep prep) =>
       _homeData[prep]?.keys.toList() ?? [];

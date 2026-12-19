@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/coffee_log.dart';
-
+import 'package:brewclock/theme/app_colors.dart';
 
 class TodayIntakeCard extends StatelessWidget {
   final List<CaffeineLog> logs;
@@ -14,9 +14,9 @@ class TodayIntakeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Today's Intake",
-            style: TextStyle(color: Colors.white, fontSize: 22),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 22),
           ),
           const SizedBox(height: 2),
 
@@ -34,15 +34,15 @@ class TodayIntakeCard extends StatelessWidget {
                   //home = brand
                   title: Text(
                     log.drinkName ?? log.brand ?? "Coffee",
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                   ),
                   subtitle: Text(
                     TimeOfDay.fromDateTime(log.consumedAt).format(context),
-                    style: const TextStyle(color: Colors.white60),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                   trailing: Text(
                     "${log.caffeineMg} mg",
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                   ),
                 );
               }).toList(),

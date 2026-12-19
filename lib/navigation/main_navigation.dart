@@ -6,6 +6,7 @@ import '../screens/profile/profile_screen.dart';
 
 import '../screens/log_coffee/home_log_screen.dart';
 import '../screens/log_coffee/cafe_log_screen.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -48,8 +49,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
         type: BottomNavigationBarType.fixed,
 
-        selectedItemColor: const Color(0xFFD8A15B),
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: AppColors.accent,
+        unselectedItemColor: AppColors.textMuted,
 
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
@@ -85,8 +86,8 @@ class _MainNavigationState extends State<MainNavigation> {
         return SafeArea(
           child: Container(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
-            decoration: const BoxDecoration(
-              color: Color(0xFF2B1F19),
+            decoration: BoxDecoration(
+              color: AppColors.elevated,
               borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
             ),
             child: Column(
@@ -96,25 +97,21 @@ class _MainNavigationState extends State<MainNavigation> {
                   width: 50,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppColors.faint(.24),
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
 
                 const SizedBox(height: 24),
 
-                const Icon(
-                  Icons.coffee_rounded,
-                  size: 55,
-                  color: Color(0xFFD8B17B),
-                ),
+                Icon(Icons.coffee_rounded, size: 55, color: AppColors.accent),
 
                 const SizedBox(height: 16),
 
-                const Text(
+                Text(
                   "Where are you drinking today?",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),

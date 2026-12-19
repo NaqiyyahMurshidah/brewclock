@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../models/coffee_log.dart';
 import '../../models/sleep_log.dart';
+import '../../models/sleep_prediction_log.dart';
+import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/sleep_firestore_service.dart';
+import '../../services/firestore/sleep_prediction_firestore_service.dart';
+import '../../services/firestore/user_profile_service.dart';
+import '../../services/notifications/reminder_notification_service.dart';
+import '../../services/sleep/sleep_check_in.dart';
+import '../../services/sleep/sleep_comparison.dart';
+import '../../services/sleep/sleep_prediction_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class SleepLogCard extends StatefulWidget {
   final TimeOfDay? initialBedtime;
@@ -23,12 +33,56 @@ class _SleepLogCardState extends State<SleepLogCard> {
   TimeOfDay? bedtime;
   TimeOfDay? wakeup;
 
+  // For the morning check-in
+  TimeOfDay? _usualBedtime; // the bedtime set on the Goals screen
+  String? _skippedOn; // day the user closed the check-in without saving
+  bool _settingsLoaded = false;
+  String? _askedOn; // day the check-in was already opened in this app run
+
   @override
   void initState() {
     super.initState();
 
     bedtime = widget.initialBedtime;
     wakeup = widget.initialWakeup;
+    _loadCheckInSettings();
+  }
+
+  Future<void> _loadCheckInSettings() async {
+    try {
+      final int bedtimeMinutes =
+          await UserProfileService.getPreferredBedtimesStream().first;
+      final String? skippedOn =
+          await SleepFirestoreService.getCheckInSkippedOn();
+
+      if (!mounted) return;
+      setState(() {
+        _usualBedtime = TimeOfDay(
+          hour: (bedtimeMinutes ~/ 60) % 24,
+          minute: bedtimeMinutes % 60,
+        );
+        _skippedOn = skippedOn;
+        _settingsLoaded = true;
+      });
+    } catch (error) {
+      debugPrint("Could not load sleep check-in settings: $error");
+    }
+  }
+
+  // Opens the check-in by itself once a day, if last night isn't logged yet.
+  void _maybeAskCheckIn(List<SleepLog> logs) {
+    final DateTime now = DateTime.now();
+    final String today = SleepPredictionLog.dateKey(now);
+
+    if (!_settingsLoaded || _askedOn == today) return;
+    if (!SleepCheckIn.shouldAsk(logs: logs, now: now, skippedOn: _skippedOn)) {
+      return;
+    }
+
+    _askedOn = today;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _timeLog(morning: true);
+    });
   }
 
   @override
@@ -38,7 +92,20 @@ class _SleepLogCardState extends State<SleepLogCard> {
 
       builder: (context, snapshot) {
         final List<SleepLog> logs = snapshot.data ?? [];
-        final SleepLog? latestLog = logs.isEmpty ? null : logs.last;
+        final DateTime now = DateTime.now();
+
+        // "Last night" = the sleep that ended (woke up) today
+        final List<SleepLog> todayLogs = logs
+            .where((log) => SleepCheckIn.loggedToday([log], now))
+            .toList();
+        final SleepLog? latestLog = todayLogs.isEmpty ? null : todayLogs.last;
+
+        if (snapshot.hasData) _maybeAskCheckIn(logs);
+
+        // Already logged today: no "What time did you wake up?" notification
+        if (latestLog != null) {
+          ReminderNotificationService.markMorningCheckInDone();
+        }
 
         final TimeOfDay? displayBedtime =
             bedtime ??
@@ -58,16 +125,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
           padding: const EdgeInsets.all(18),
           width: double.infinity,
           decoration: BoxDecoration(
-            color: const Color(0xFF30261F),
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.bedtime_rounded,
-                color: Color(0xFFD8A15B),
-                size: 32,
-              ),
+              Icon(Icons.bedtime_rounded, color: AppColors.accent, size: 32),
 
               const SizedBox(width: 14),
 
@@ -75,10 +138,10 @@ class _SleepLogCardState extends State<SleepLogCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "Last Night's Sleep",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -88,12 +151,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
 
                     Text(
                       latestLog == null
-                          ? "Not recorded yet"
+                          ? "What time did you wake up today?"
                           : "${_formatTime(displayBedtime!)} – "
                                 "${_formatTime(displayWakeup!)} • "
                                 "${_formatDuration(displayDuration!)}",
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 13,
                       ),
                     ),
@@ -102,10 +165,10 @@ class _SleepLogCardState extends State<SleepLogCard> {
               ),
 
               OutlinedButton(
-                onPressed: _timeLog,
+                onPressed: () => _timeLog(lastNight: latestLog),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFD8A15B),
-                  side: const BorderSide(color: Color(0xFFD8A15B)),
+                  foregroundColor: AppColors.accent,
+                  side: BorderSide(color: AppColors.accent),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -120,10 +183,21 @@ class _SleepLogCardState extends State<SleepLogCard> {
   }
 
   //show user input log wakeup time
-  Future<void> _timeLog() async {
-    //selection inside sheet
-    TimeOfDay? selectedBedtime = bedtime;
-    TimeOfDay? selectedWakeup = wakeup;
+  // [morning] = opened by itself as the daily check-in.
+  // [lastNight] = today's saved log, when editing it.
+  Future<void> _timeLog({bool morning = false, SleepLog? lastNight}) async {
+    final DateTime now = DateTime.now();
+
+    // Start with the saved times, else the usual bedtime and "now"
+    TimeOfDay? selectedBedtime = lastNight != null
+        ? TimeOfDay.fromDateTime(lastNight.bedtime)
+        : (bedtime ?? _usualBedtime);
+    TimeOfDay? selectedWakeup = lastNight != null
+        ? TimeOfDay.fromDateTime(lastNight.wakeTime)
+        : (wakeup ??
+              (now.hour < 12 ? SleepCheckIn.suggestedWakeUp(now) : null));
+
+    bool saved = false;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -141,8 +215,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
             return Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
-              decoration: const BoxDecoration(
-                color: Color(0xFF2B1F19),
+              decoration: BoxDecoration(
+                color: AppColors.elevated,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
               ),
 
@@ -154,7 +228,7 @@ class _SleepLogCardState extends State<SleepLogCard> {
                     width: 45,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: Colors.white38,
+                      color: AppColors.textMuted,
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
@@ -163,12 +237,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
 
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          "Last Night's Sleep",
+                          morning ? "Good morning! ☀️" : "Last Night's Sleep",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
@@ -179,14 +253,21 @@ class _SleepLogCardState extends State<SleepLogCard> {
                         onPressed: () {
                           Navigator.pop(sheetContext);
                         },
-                        icon: const Icon(Icons.close, color: Colors.white),
+                        icon: Icon(Icons.close, color: AppColors.textPrimary),
                       ),
                     ],
                   ),
 
-                  const Text(
-                    "Click to enter last night's sleep time",
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  Text(
+                    morning
+                        ? "When did you go to bed and wake up? "
+                              "Check the times, then tap Save."
+                        : "Click to enter last night's sleep time",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
 
                   const SizedBox(height: 25),
@@ -247,16 +328,19 @@ class _SleepLogCardState extends State<SleepLogCard> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B2A20),
+                      color: AppColors.cardRaised,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF6A4A37)),
+                      border: Border.all(color: AppColors.border),
                     ),
 
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           "Sleep Duration",
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
                         ),
 
                         const SizedBox(height: 8),
@@ -265,8 +349,8 @@ class _SleepLogCardState extends State<SleepLogCard> {
                           duration == null
                               ? "No Data"
                               : _formatDuration(duration),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 25,
                             fontWeight: FontWeight.bold,
                           ),
@@ -284,9 +368,10 @@ class _SleepLogCardState extends State<SleepLogCard> {
                       onPressed: duration == null
                           ? null
                           : () async {
-                              final SleepLog sleepLog = _createSleepLog(
+                              final SleepLog sleepLog = SleepCheckIn.buildLog(
                                 bedtime: selectedBedtime!,
                                 wakeTime: selectedWakeup!,
+                                now: DateTime.now(),
                               );
 
                               try {
@@ -302,6 +387,7 @@ class _SleepLogCardState extends State<SleepLogCard> {
                                   return;
                                 } //check the context its exist
 
+                                saved = true;
                                 setState(() {
                                   bedtime = TimeOfDay.fromDateTime(
                                     sleepLog.bedtime,
@@ -312,19 +398,23 @@ class _SleepLogCardState extends State<SleepLogCard> {
                                   );
                                 });
 
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      "Sleep successfully recorded",
-                                    ),
+                                final messenger = ScaffoldMessenger.of(context);
+                                Navigator.pop(sheetContext);
+
+                                // Compare with the model's prediction
+                                final String message = await _comparisonMessage(
+                                  sleepLog,
+                                );
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(message),
+                                    duration: const Duration(seconds: 6),
                                   ),
                                 );
-
-                                Navigator.pop(sheetContext);
                               } catch (error) {
                                 debugPrint("Failed to save sleep: $error");
 
-                                if (!mounted) return;
+                                if (!context.mounted) return;
 
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
@@ -337,12 +427,12 @@ class _SleepLogCardState extends State<SleepLogCard> {
                             },
 
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFD8A15B),
-                        disabledForegroundColor: Colors.white30,
+                        foregroundColor: AppColors.accent,
+                        disabledForegroundColor: AppColors.faint(.30),
                         side: BorderSide(
                           color: duration == null
-                              ? Colors.white24
-                              : const Color(0xFFD8A15B),
+                              ? AppColors.faint(.24)
+                              : AppColors.accent,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
@@ -361,6 +451,72 @@ class _SleepLogCardState extends State<SleepLogCard> {
         );
       },
     );
+
+    // Closed the morning check-in without saving: don't ask again today
+    // (in the app or by notification)
+    if (morning && !saved) {
+      ReminderNotificationService.markMorningCheckInDone();
+      _skippedOn = SleepPredictionLog.dateKey(DateTime.now());
+      try {
+        await SleepFirestoreService.skipCheckIn(DateTime.now());
+      } catch (error) {
+        debugPrint("Could not save check-in skip: $error");
+      }
+    }
+  }
+
+  /// "Saved! Predicted 7h 1m · You slept 6h 40m (−21 min)"
+  ///
+  /// Uses the prediction saved for that night. If there is none (the app
+  /// wasn't opened on the Tracker/Statistics that day), it makes one now
+  /// from that day's coffee, which is the same information the model would
+  /// have had at bedtime, and saves it.
+  Future<String> _comparisonMessage(SleepLog log) async {
+    const String savedOnly = "Sleep successfully recorded";
+
+    try {
+      final String night = SleepCheckIn.nightKeyFor(log.wakeTime);
+      double? predictedHours =
+          (await SleepPredictionFirestoreService.getPrediction(
+            night,
+          ))?.predictedHours;
+
+      if (predictedHours == null) {
+        final DateTime nightDay = DateTime(
+          log.wakeTime.year,
+          log.wakeTime.month,
+          log.wakeTime.day - 1,
+        );
+        final List<CaffeineLog> coffee =
+            (await CoffeeFirestoreService.getCoffeeLogs().first)
+                .where(
+                  (c) =>
+                      SleepPredictionLog.dateKey(c.consumedAt) ==
+                      SleepPredictionLog.dateKey(nightDay),
+                )
+                .toList();
+        final profile = await UserProfileService.getUserProfile();
+
+        final SleepPrediction prediction =
+            await SleepPredictionService.predictOnline(
+              coffeeLogs: coffee,
+              sleepGoalHours: 8,
+              profile: profile.toSleepProfile(),
+              saveForDay: nightDay,
+            );
+        predictedHours = prediction.predictedHours;
+      }
+
+      final int difference = (log.duration.inMinutes - predictedHours * 60)
+          .round();
+
+      return "Saved! Predicted ${SleepComparison.formatHours(predictedHours)}"
+          " · You slept ${SleepComparison.formatHours(log.duration.inMinutes / 60)}"
+          " (${SleepComparison.formatDifference(difference)})";
+    } catch (error) {
+      debugPrint("Could not compare with prediction: $error");
+      return savedOnly;
+    }
   }
 
   Duration? _calcSleepDuration(TimeOfDay? bedtime, TimeOfDay? wakeup) {
@@ -414,7 +570,7 @@ class _TimeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF3B2A20),
+      color: AppColors.cardRaised,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -423,11 +579,11 @@ class _TimeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF6A4A37)),
+            border: Border.all(color: AppColors.outline),
           ),
           child: Row(
             children: [
-              Icon(icon, color: const Color(0xFFD8A15B), size: 28),
+              Icon(icon, color: AppColors.accent, size: 28),
 
               const SizedBox(width: 10),
 
@@ -437,8 +593,8 @@ class _TimeCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -447,8 +603,8 @@ class _TimeCard extends StatelessWidget {
 
                     Text(
                       time == null ? "Select" : time!.format(context),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -457,48 +613,11 @@ class _TimeCard extends StatelessWidget {
                 ),
               ),
 
-              const Icon(Icons.chevron_right, color: Colors.white70),
+              Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-SleepLog _createSleepLog({
-  required TimeOfDay bedtime,
-  required TimeOfDay wakeTime,
-}) {
-  final DateTime today = DateTime.now();
-
-  DateTime wakeDateTime = DateTime(
-    today.year,
-    today.month,
-    today.day,
-    wakeTime.hour,
-    wakeTime.minute,
-  );
-
-  DateTime bedtimeDateTime = DateTime(
-    today.year,
-    today.month,
-    today.day,
-    bedtime.hour,
-    bedtime.minute,
-  );
-
-  //if bedtime is later than wake-up
-  //bedtime happened on the previous day
-  if (!bedtimeDateTime.isBefore(wakeDateTime)) {
-    bedtimeDateTime = bedtimeDateTime.subtract(const Duration(days: 1));
-  }
-
-  final Duration sleepDuration = wakeDateTime.difference(bedtimeDateTime);
-
-  return SleepLog(
-    bedtime: bedtimeDateTime,
-    wakeTime: wakeDateTime,
-    duration: sleepDuration,
-  );
 }

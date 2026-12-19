@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 import '../../models/coffee_log.dart';
+import '../../models/user_profile.dart';
 
 import '../../widgets/tracker/active_caffeine_card.dart';
 import '../../widgets/tracker/decay_curve_card.dart';
+import '../../services/caffeine/caffeine_curve.dart';
 import '../../widgets/tracker/bedtime_forecast_card.dart';
 import '../../widgets/common/page_header.dart';
 
@@ -13,6 +14,7 @@ import '../../services/firestore/coffee_firestore_service.dart';
 import '../../services/firestore/user_profile_service.dart';
 import '../../services/sleep/sleep_prediction_service.dart';
 import '../../services/statistics_service.dart';
+import 'package:brewclock/theme/app_colors.dart';
 
 class TrackerScreen extends StatelessWidget {
   const TrackerScreen({super.key});
@@ -26,20 +28,20 @@ class TrackerScreen extends StatelessWidget {
       builder: (context, coffeeSnapshot) {
         // While Firestore is loading
         if (coffeeSnapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
         // If Firestore has an error
         if (coffeeSnapshot.hasError) {
-          return const Scaffold(
-            backgroundColor: Color(0xFF1A1411),
+          return Scaffold(
+            backgroundColor: AppColors.background,
             body: Center(
               child: Text(
                 "Failed to load coffee logs",
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
             ),
           );
@@ -57,13 +59,6 @@ class TrackerScreen extends StatelessWidget {
               now: now,
             );
 
-        // Generate decay curve
-        final List<FlSpot> decaySpots = ActiveCaffeineCalc.generateDecayCurve(
-          logs: logs,
-          startTime: now,
-          hoursToShow: 12,
-        );
-
         // Get user's caffeine limit from Firestore
         return StreamBuilder<int>(
           stream: UserProfileService.getCaffeineLimitStream(),
@@ -74,7 +69,7 @@ class TrackerScreen extends StatelessWidget {
             final int caffeineLimit = limitSnapshot.data ?? 400;
 
             return Scaffold(
-              backgroundColor: const Color(0xFF1A1411),
+              backgroundColor: AppColors.background,
 
               body: SafeArea(
                 child: ScrollConfiguration(
@@ -104,8 +99,23 @@ class TrackerScreen extends StatelessWidget {
 
                       const SizedBox(height: 24),
 
-                      // Decay curve
-                      DecayCurveCard(spots: decaySpots, startTime: now),
+                      // Caffeine in your body: now -> bedtime
+                      StreamBuilder<int>(
+                        stream: UserProfileService.getPreferredBedtimesStream(),
+                        initialData: 1380, // 11:00 PM
+                        builder: (context, bedtimeSnapshot) {
+                          return DecayCurveCard(
+                            curve: CaffeineCurve.build(
+                              logs: logs,
+                              now: now,
+                              bedtime: ActiveCaffeineCalc.nextBedtime(
+                                now: now,
+                                bedtimeMinutes: bedtimeSnapshot.data ?? 1380,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
 
                       const SizedBox(height: 24),
 
@@ -135,24 +145,40 @@ class TrackerScreen extends StatelessWidget {
                             period: "today",
                           );
 
-                          return FutureBuilder<SleepPrediction>(
-                            future: SleepPredictionService.predictOnline(
-                              coffeeLogs: todayLogs,
-                              sleepGoalHours: 8, // score not shown here
-                              saveForDay: now, // save tonight's prediction
-                            ),
-                            initialData: SleepPredictionService.predict(
-                              coffeeLogs: todayLogs,
-                              sleepGoalHours: 8,
-                            ),
-                            builder: (context, predictionSnapshot) {
-                              return BedtimeForecastCard(
-                                caffeineLeft: caffeineAtBedtime.round(),
-                                bedTime: TimeOfDay.fromDateTime(
-                                  bedtime,
-                                ).format(context),
-                                predictedSleep:
-                                    predictionSnapshot.data!.predictedText,
+                          // The user's health details (Edit Profile)
+                          return StreamBuilder<UserProfile>(
+                            stream: UserProfileService.getUserProfileStream(),
+                            builder: (context, profileSnapshot) {
+                              final SleepProfile profile =
+                                  (profileSnapshot.data ?? UserProfile.empty)
+                                      .toSleepProfile();
+
+                              return FutureBuilder<SleepPrediction>(
+                                future: SleepPredictionService.predictOnline(
+                                  coffeeLogs: todayLogs,
+                                  profile: profile,
+                                  sleepGoalHours: 8, // score not shown here
+                                  // save tonight's prediction, but only once
+                                  // the real profile has loaded
+                                  saveForDay: profileSnapshot.hasData
+                                      ? now
+                                      : null,
+                                ),
+                                initialData: SleepPredictionService.predict(
+                                  coffeeLogs: todayLogs,
+                                  profile: profile,
+                                  sleepGoalHours: 8,
+                                ),
+                                builder: (context, predictionSnapshot) {
+                                  return BedtimeForecastCard(
+                                    caffeineLeft: caffeineAtBedtime.round(),
+                                    bedTime: TimeOfDay.fromDateTime(
+                                      bedtime,
+                                    ).format(context),
+                                    predictedSleep:
+                                        predictionSnapshot.data!.predictedText,
+                                  );
+                                },
                               );
                             },
                           );

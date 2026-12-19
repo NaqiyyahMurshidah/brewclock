@@ -30,7 +30,8 @@ class AppTheme {
       surface: p.card,
       onSurface: p.textPrimary,
       surfaceContainerHighest: p.cardRaised,
-      outline: p.border,
+      outline: p.outline,
+      outlineVariant: p.border,
     );
 
     return ThemeData(
@@ -50,6 +51,11 @@ class AppTheme {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: overlayStyle(p.brightness),
+      ),
+      // Its own surface + a soft shadow, so it never blends with the page
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: p.elevated,
+        elevation: 8,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.textPrimary,

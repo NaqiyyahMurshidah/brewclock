@@ -172,7 +172,7 @@ class _AppearanceOption extends StatelessWidget {
               const SizedBox(width: 8),
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                color: selected ? AppColors.accent : AppColors.border,
+                color: selected ? AppColors.accent : AppColors.outline,
               ),
             ],
           ),

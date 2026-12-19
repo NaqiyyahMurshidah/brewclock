@@ -58,6 +58,23 @@ class CaffeineCalculator {
   //drink name for cafe
   static List<String> get cafeDrinkNames => _cafeDrinks.keys.toList();
 
+  /// The cafe drinks in groups, for the Log Coffee screen. Every drink in
+  /// the table above appears in exactly one group (checked by a test).
+  static const Map<String, List<String>> cafeDrinkGroups = {
+    "Espresso": ["Espresso", "Double Espresso", "Americano", "Long Black"],
+    "Milk coffee": [
+      "Latte",
+      "Cappuccino",
+      "Flat White",
+      "Mocha",
+      "Vanilla Latte",
+      "French Vanilla",
+      "Caramel Macchiato",
+    ],
+    "Local": ["White Coffee", "Kopi Peng", "Cham"],
+    "Brewed & cold": ["Pour Over", "Cold Brew"],
+  };
+
   //label of
 
   static int calculateCafeCoffee({

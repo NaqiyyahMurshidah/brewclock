@@ -42,9 +42,8 @@ class CaffeineSleepInsight {
   int get differenceMinutes =>
       ((higherSleepHours - lighterSleepHours) * 60).round();
 
-  static String _duration(int minutes) => minutes < 60
-      ? "$minutes min"
-      : "${minutes ~/ 60}h ${minutes % 60}m";
+  static String _duration(int minutes) =>
+      minutes < 60 ? "$minutes min" : "${minutes ~/ 60}h ${minutes % 60}m";
 
   String get sentence {
     final int diff = differenceMinutes;
@@ -457,6 +456,19 @@ class StatisticsService {
       return byCount != 0 ? byCount : b.totalMg.compareTo(a.totalMg);
     });
     return stats;
+  }
+
+  /// The cafe drinks someone logs most (at least [minCount] times), for the
+  /// "Your usual" row on the Log Coffee screen. Only names in [known].
+  static List<String> usualDrinks(
+    List<CaffeineLog> logs, {
+    required List<String> known,
+    int max = 4,
+    int minCount = 2,
+  }) {
+    return drinkBreakdown(
+      logs.where((l) => known.contains(l.drinkName)).toList(),
+    ).where((d) => d.count >= minCount).take(max).map((d) => d.name).toList();
   }
 
   static double averageCaffeine(List<CaffeineLog> logs) {

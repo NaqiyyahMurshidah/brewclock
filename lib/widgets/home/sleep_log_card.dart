@@ -579,7 +579,7 @@ class _TimeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: AppColors.outline),
           ),
           child: Row(
             children: [

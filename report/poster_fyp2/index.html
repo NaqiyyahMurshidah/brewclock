@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BrewClock — FYP 2 Poster</title>
+<style>
+  /* A1 portrait. Change the colours here to restyle the whole poster. */
+  :root{
+    --brown:#76503D; --brown-dk:#4A2E22; --brown-ft:#7C5F4F;
+    --cream:#F6EFE8; --cream-dk:#EADCCF; --line:#D9C6B6;
+    --rust:#8A3B2E; --green:#2E7D4F; --ink:#2B1D16; --muted:#6B5547;
+  }
+  @page{ size:594mm 841mm; margin:0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#d8d0ca; }
+  body{ font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif; color:var(--ink);
+        -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .poster{ width:594mm; height:841mm; margin:0 auto; background:#fff; position:relative;
+           overflow:hidden; display:flex; flex-direction:column; }
+  @media print{ html,body{background:#fff;} }
+
+  /* ---------- header ---------- */
+  header{ background:var(--brown); color:#fff; padding:5mm 14mm 0; position:relative; }
+  .logostrip{ display:block; margin:0 auto; height:17mm; border-radius:9mm; }
+  .titlerow{ display:flex; align-items:flex-end; justify-content:space-between; margin-top:3mm; }
+  h1{ font-size:38mm; line-height:.9; font-weight:800; letter-spacing:2mm; }
+  .tag{ font-size:8mm; font-weight:500; opacity:.92; margin-top:2mm; }
+  .pid{ text-align:right; border:.7mm dashed rgba(255,255,255,.75); padding:3mm 7mm; border-radius:3mm; }
+  .pid small{ font-size:6mm; display:block; opacity:.85; }
+  .pid b{ font-size:16mm; letter-spacing:.5mm; }
+  .meta{ display:grid; grid-template-columns:auto 1fr 1fr; gap:0; margin:4mm -14mm 0; background:var(--cream);
+         color:var(--ink); border-top:1.2mm solid var(--brown-dk); }
+  .meta>div{ padding:3mm 8mm; border-right:.5mm solid var(--line); font-size:6.2mm; line-height:1.35; }
+  .meta>div:last-child{ border-right:0; }
+  .meta .fyp{ background:var(--brown-dk); color:#fff; font-size:14mm; font-weight:800; display:flex;
+              align-items:center; padding:0 10mm; letter-spacing:.5mm; }
+  .meta b{ font-weight:700; }
+  .meta .sv{ font-size:5.4mm; color:var(--muted); text-transform:uppercase; letter-spacing:.3mm; }
+
+  /* ---------- body ---------- */
+  main{ flex:1; padding:5mm 12mm 0; display:flex; flex-direction:column; gap:5mm; justify-content:space-between; }
+  .row{ display:grid; gap:5mm; }
+  .card{ background:var(--cream); border:.6mm solid var(--line); border-radius:4mm; padding:4.5mm 7mm; }
+  h2{ font-size:9mm; color:var(--rust); font-weight:800; margin-bottom:2.4mm; letter-spacing:.2mm; }
+  p,li{ font-size:6.3mm; line-height:1.42; }
+  b,strong{ font-weight:700; }
+  ul{ list-style:none; }
+  ul.dots li{ position:relative; padding-left:7mm; margin-bottom:1.1mm; }
+  ul.dots li::before{ content:""; position:absolute; left:0; top:2.3mm; width:3mm; height:3mm; border-radius:50%; background:var(--brown); }
+  .cite{ font-size:4.6mm; color:var(--muted); }
+  ol.obj{ list-style:none; counter-reset:o; }
+  ol.obj li{ counter-increment:o; position:relative; padding-left:13mm; margin-bottom:1.6mm; }
+  ol.obj li::before{ content:"O" counter(o); position:absolute; left:0; top:.2mm; background:var(--brown); color:#fff;
+       font-size:5mm; font-weight:800; border-radius:2mm; padding:.6mm 2mm; }
+
+  /* methodology chips */
+  .flow{ display:grid; grid-template-columns:repeat(6,1fr); gap:4mm; }
+  .chip{ background:#fff; border:.6mm solid var(--line); border-radius:3mm; padding:3.5mm 4mm; position:relative; }
+  .chip:not(:last-child)::after{ content:"›"; position:absolute; right:-4.2mm; top:50%; transform:translateY(-55%);
+        font-size:9mm; color:var(--brown); font-weight:800; }
+  .chip .n{ display:inline-block; background:var(--brown); color:#fff; border-radius:50%; width:7mm; height:7mm;
+            text-align:center; line-height:7mm; font-size:4.4mm; font-weight:800; margin-right:1.5mm; }
+  .chip h3{ font-size:6.2mm; font-weight:800; display:inline; }
+  .chip p{ font-size:4.7mm; line-height:1.35; margin-top:1.6mm; color:#3d2c23; }
+  .agile{ margin-top:2.5mm; font-size:5.4mm; color:var(--muted); }
+
+  /* implemented system */
+  .sys{ display:grid; grid-template-columns:1fr 150mm; gap:5mm; }
+  .phones{ display:grid; grid-template-columns:repeat(5,1fr); gap:4mm; }
+  .phone{ text-align:center; }
+  .frame{ background:#1b1512; border-radius:7mm; padding:2.2mm; aspect-ratio:9/19.5; position:relative;
+          box-shadow:0 1.5mm 3mm rgba(0,0,0,.18); }
+  .frame img,.frame .ph{ width:100%; height:100%; border-radius:5.2mm; display:block; object-fit:cover; object-position:top; }
+  .frame .ph{ background:repeating-linear-gradient(45deg,#3a2c25 0 3mm,#33271f 3mm 6mm); color:#e9dbcf;
+              display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:4.2mm; padding:4mm; line-height:1.4; }
+  .frame .ph b{ font-size:5.4mm; display:block; margin-bottom:2mm; }
+  .phone span{ display:block; font-size:5.6mm; font-weight:700; margin-top:2.4mm; color:var(--brown-dk); }
+  .phone em{ display:block; font-style:normal; font-size:4.4mm; color:var(--muted); line-height:1.3; }
+  .forecast{ background:#fff; border:.6mm solid var(--line); border-radius:3mm; padding:4mm 5mm; display:flex; flex-direction:column; }
+  .forecast h3{ font-size:6.6mm; font-weight:800; color:var(--brown-dk); text-align:center; }
+  .forecast .sub{ font-size:4.6mm; color:var(--muted); text-align:center; margin-bottom:1mm; }
+  .forecast svg{ width:100%; flex:1; }
+  .verdict{ background:var(--brown); color:#fff; border-radius:2.5mm; text-align:center; padding:2.4mm; font-size:5.6mm; font-weight:700; }
+  .arch{ display:flex; align-items:center; gap:3mm; margin-top:3.5mm; }
+  .arch .box{ flex:1; background:#fff; border:.6mm solid var(--line); border-radius:3mm; padding:2.6mm 4mm; font-size:4.8mm; line-height:1.35; }
+  .arch .box b{ display:block; font-size:5.6mm; color:var(--brown-dk); }
+  .arch .ar{ font-size:7mm; color:var(--brown); font-weight:800; }
+
+  /* KPIs */
+  .kpis{ grid-template-columns:repeat(4,1fr); }
+  .kpi{ background:var(--brown-dk); color:#fff; border-radius:4mm; padding:3.5mm 6mm; text-align:center; }
+  .kpi b{ font-size:16mm; line-height:1; display:block; font-weight:800; }
+  .kpi span{ display:block; font-size:6mm; font-weight:700; margin-top:2mm; }
+  .kpi em{ display:block; font-style:normal; font-size:4.8mm; opacity:.85; margin-top:.8mm; }
+
+  /* model comparison */
+  .bars{ display:grid; grid-template-columns:76mm 1fr 18mm; row-gap:1.5mm; column-gap:3mm; align-items:center; font-size:5mm; }
+  .bars .t{ height:4.8mm; background:#E4D6CA; border-radius:1.2mm; overflow:hidden; }
+  .bars .t i{ display:block; height:100%; background:#B79C88; border-radius:1.2mm; }
+  .bars>div:nth-child(3n+1){ white-space:nowrap; }
+  .bars .sel{ font-weight:800; color:var(--brown-dk); }
+  .bars .sel+.t i{ background:var(--brown); }
+  .bars .v{ text-align:right; font-variant-numeric:tabular-nums; }
+  .note{ font-size:4.8mm; color:var(--muted); margin-top:2mm; line-height:1.4; }
+  .insight{ margin-top:2.2mm; background:#fff; border-left:1.6mm solid var(--green); border-radius:1.5mm; padding:2.6mm 4mm; font-size:5.3mm; line-height:1.4; }
+
+  /* impact + qr */
+  .impact{ grid-template-columns:1fr 70mm; }
+  .cols2{ display:grid; grid-template-columns:1fr 1fr; gap:8mm; }
+  .cols2 h3{ font-size:6.6mm; font-weight:800; color:var(--brown-dk); margin-bottom:1.6mm; }
+  .cols2 li{ font-size:5.5mm; }
+  .qr{ background:#fff; border:1mm solid var(--brown); border-radius:4mm; display:flex; flex-direction:column;
+       align-items:center; justify-content:center; text-align:center; padding:4mm; }
+  .qr img,.qr .ph{ width:44mm; height:44mm; }
+  .qr .ph{ border:.6mm dashed var(--brown); display:flex; align-items:center; justify-content:center; font-size:7mm; font-weight:800; color:var(--brown-dk); }
+  .qr span{ font-size:5.6mm; font-weight:700; margin-top:2mm; color:var(--brown-dk); }
+  .refs{ font-size:4.1mm; line-height:1.4; color:var(--muted); margin-top:3mm; }
+
+  /* footer */
+  footer{ margin-top:12mm; background:var(--brown-ft); height:38mm; position:relative; display:flex; align-items:center;
+          justify-content:space-between; padding:0 22mm; color:#fff; }
+  footer .l img{ height:27mm; display:block; }
+  footer .c{ position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:54mm; height:54mm; }
+  footer .c img{ width:100%; height:100%; }
+  footer .r{ display:flex; align-items:center; gap:5mm; }
+  footer .r b{ font-size:7.6mm; line-height:1.05; text-align:right; }
+  footer .r img{ height:24mm; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <img class="logostrip" src="assets/logo_iium_header.png" alt="IIUM and KICT">
+  <div class="titlerow">
+    <div>
+      <h1>BREWCLOCK</h1>
+      <div class="tag">Predict tonight's sleep <i>before</i> you finish your coffee</div>
+    </div>
+    <div class="pid"><small>project ID</small><b>17092D</b></div>
+  </div>
+  <div class="meta">
+    <div class="fyp">FYP 2 | BCS</div>
+    <div><span class="sv">Team</span><br>
+      <b>Nurul Balqis binti Jamhari</b> · 2317510<br>
+      <b>Nur Naqiyyah Murshidah binti Ahmad Wudan Nadzran</b> · 2310030</div>
+    <div><span class="sv">Supervised by</span><br>
+      <b>Asst. Prof. Dr. Suriani Bt. Sulaiman</b><br>
+      Dept. of Computer Science, KICT, IIUM</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Problem + Objectives -->
+  <div class="row" style="grid-template-columns:1.08fr 1fr">
+    <section class="card">
+      <h2>Problem Statement</h2>
+      <p><b>38%</b> of Malaysian adults do not get enough sleep, and <b>73.7%</b> of Malaysian university students report poor sleep, with caffeine as a key factor <span class="cite">[1], [2]</span>.
+      Coffee drinkers rarely know how the <b>amount and timing</b> of a cup will affect tonight's sleep. Existing apps track caffeine <i>or</i> sleep, but <b>none forecasts sleep before you drink</b>.</p>
+    </section>
+    <section class="card">
+      <h2>Project Objectives</h2>
+      <ol class="obj">
+        <li>To <b>analyse the relationship</b> between caffeine intake and sleep duration.</li>
+        <li>To <b>develop a model that predicts sleep duration</b> based on caffeine intake, delivered in a mobile app.</li>
+        <li>To <b>identify the key factors</b> affecting the sleep patterns of coffee consumers.</li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- Methodology -->
+  <section class="card">
+    <h2>Methodology &amp; Dataset</h2>
+    <div class="flow">
+      <div class="chip"><span class="n">1</span><h3>Data</h3><p>Hybrid dataset: Kaggle <i>Global Coffee Health</i> + Google Form survey of Malaysian respondents + augmented records</p></div>
+      <div class="chip"><span class="n">2</span><h3>Prepare</h3><p>Standardise columns, encode categories, drop implausible sleep (3–12 h) &amp; BMI, median-fill, StandardScaler</p></div>
+      <div class="chip"><span class="n">3</span><h3>Train</h3><p>12 regression configurations: Linear, PCA, RFE, Decision Tree, Random Forest, XGBoost, Neural Net, hybrids</p></div>
+      <div class="chip"><span class="n">4</span><h3>Evaluate</h3><p>MSE, MAE and R² on a held-out test set; Linear Regression chosen for accuracy + interpretability</p></div>
+      <div class="chip"><span class="n">5</span><h3>Model caffeine</h3><p>First-order decay with a 5-hour half-life forecasts the caffeine left at bedtime</p></div>
+      <div class="chip"><span class="n">6</span><h3>Deploy &amp; test</h3><p>Flask API on Render + identical on-device formula; 145 automated tests</p></div>
+    </div>
+    <div class="agile"><b>Agile development</b> in six iterations (Jul–Dec 2026) on a shared GitHub repository with feature branches and pull-request reviews.</div>
+  </section>
+
+  <!-- Implemented system -->
+  <section class="card">
+    <h2>Implemented System — Actual App Screenshots</h2>
+    <div class="sys">
+      <div>
+        <div class="phones">
+          <div class="phone"><div class="frame"><img src="screens/1_home.png" alt="" onerror="ph(this,'Home','screens/1_home.png')"></div><span>Home</span><em>Limit, forecast, check-in</em></div>
+          <div class="phone"><div class="frame"><img src="screens/2_log.png" alt="" onerror="ph(this,'Log coffee','screens/2_log.png')"></div><span>Log Coffee</span><em>Cafe &amp; home drinks</em></div>
+          <div class="phone"><div class="frame"><img src="screens/3_tracker.png" alt="" onerror="ph(this,'Tracker','screens/3_tracker.png')"></div><span>Tracker</span><em>Active caffeine curve</em></div>
+          <div class="phone"><div class="frame"><img src="screens/4_statistics.png" alt="" onerror="ph(this,'Statistics','screens/4_statistics.png')"></div><span>Statistics</span><em>Predicted vs actual</em></div>
+          <div class="phone"><div class="frame"><img src="screens/5_profile.png" alt="" onerror="ph(this,'Profile','screens/5_profile.png')"></div><span>Profile</span><em>Goals &amp; reminders</em></div>
+        </div>
+        <div class="arch">
+          <div class="box"><b>Flutter app</b>Android &amp; iOS · decay model · on-device prediction (offline)</div>
+          <div class="ar">⇄</div>
+          <div class="box"><b>Firebase</b>Auth · Cloud Firestore · Storage</div>
+          <div class="ar">⇄</div>
+          <div class="box"><b>Flask API on Render</b>POST /predict · scikit-learn model</div>
+        </div>
+      </div>
+      <div class="forecast">
+        <h3>Bedtime Caffeine Forecast</h3>
+        <div class="sub">Latte 126 mg (8 AM) + kopi peng 100 mg (4 PM)</div>
+        <svg id="decay" viewBox="0 0 480 540" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="verdict">54 mg at 11 PM bedtime · safe by ~11:45 PM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <div class="row kpis">
+    <div class="kpi"><b>0.46 h</b><span>Mean Absolute Error</span><em>≈ 28 min average error on test data</em></div>
+    <div class="kpi"><b>0.76</b><span>R² on test data</span><em>Deployed Linear Regression model</em></div>
+    <div class="kpi"><b>145</b><span>Automated tests</span><em>All passing · 16 files + 5 API checks</em></div>
+    <div class="kpi"><b>12</b><span>Models compared</span><em>Linear, tree, boosting &amp; neural</em></div>
+  </div>
+
+  <!-- Model comparison + features -->
+  <div class="row" style="grid-template-columns:1fr 1fr">
+    <section class="card">
+      <h2>Model Comparison <span style="font-size:5.4mm;color:var(--muted);font-weight:600">(R², FYP 1 Kaggle data)</span></h2>
+      <div class="bars" id="bars"></div>
+      <div class="note">Linear Regression was within 0.005 R² of the best model, its coefficients are readable, and it runs on the phone as one formula.</div>
+      <div class="insight"><b>Key factors (O3):</b> usual sleep quality is the strongest factor (<b>+1.42 h</b> per level); each extra cup per day <b>−0.41 h</b>. Timing matters more than daily total, so BrewClock pairs the model with a decay forecast.</div>
+    </section>
+    <section class="card">
+      <h2>Innovation &amp; Key Features</h2>
+      <ul class="dots">
+        <li><b>Sleep prediction before bed</b> from coffee logs and health details, served by Flask with an identical offline formula on the device</li>
+        <li><b>Live caffeine tracker</b> with a 5-hour half-life decay curve and a bedtime forecast</li>
+        <li><b>Localised drink catalogue</b>: kopi peng, white coffee, 3-in-1 sachets, capsules and cafe shots</li>
+        <li><b>Morning check-in</b> compares predicted with actual sleep and shows your personal error</li>
+        <li><b>Smart reminders</b>: bedtime, caffeine cut-off, daily log and check-in</li>
+        <li><b>Privacy first</b>: only nine numbers leave the phone; light / dark themes tested for contrast</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Impact + QR -->
+  <div class="row impact">
+    <section class="card">
+      <h2>Potential Impact &amp; Future Work</h2>
+      <div class="cols2">
+        <div><h3>Impact</h3><ul class="dots">
+          <li>Moves users from <i>“How did I sleep?”</i> to <i>“How will this cup affect tonight?”</i></li>
+          <li>Helps students and working adults time their coffee for better sleep</li>
+          <li>Predicted-vs-actual logs build a real Malaysian caffeine–sleep dataset</li>
+        </ul></div>
+        <div><h3>Future work</h3><ul class="dots">
+          <li>Add tea, energy drinks and chocolate</li>
+          <li>Timing features (caffeine at bedtime) in the model</li>
+          <li>Personalised half-life per user</li>
+          <li>Wearable &amp; health-platform sleep data; usability study</li>
+        </ul></div>
+      </div>
+      <div class="refs">[1] Institute for Public Health, NHMS 2023 Key Findings, MOH Malaysia, 2024. &nbsp;[2] Lakshme et al., Malaysian Family Physician, 20:22, 2025. &nbsp;[3] L. Tharmalingam, Global Coffee Health Dataset, Kaggle, 2025.</div>
+    </section>
+    <div class="qr"><img src="assets/qr.png" alt="" onerror="this.outerHTML='<div class=ph>QR CODE</div>'"><span>Scan for live demo</span></div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="l"><img src="assets/logo_ictss_kict.png" alt="ICTSS and KICT"></div>
+  <div class="c"><img src="assets/logo_innovatex.png" alt="InnovateX"></div>
+  <div class="r"><b>In collaboration<br>with</b><img src="assets/logo_edc.png" alt="EDC IIUM"></div>
+</footer>
+
+</div>
+
+<script>
+// Placeholder shown until a real screenshot is saved at the given path.
+function ph(img,label,path){
+  const d=document.createElement('div'); d.className='ph';
+  d.innerHTML='<b>'+label+'</b>Save screenshot as<br>'+path;
+  img.replaceWith(d);
+}
+
+// Model comparison (Table VI of the report).
+const models=[
+  ['Random Forest (tuned)',0.8413],['Linear Regression',0.8372,true],['Decision Tree',0.8357],
+  ['XGBoost',0.8357],['LR + XGBoost',0.8305],['Random Forest',0.8243],['Neural Network',0.8133],['LR (PCA)',0.7251]];
+const lo=0.65, hi=0.86, bars=document.getElementById('bars');
+models.forEach(([n,v,sel])=>{
+  bars.insertAdjacentHTML('beforeend',
+    `<div class="${sel?'sel':''}">${n}${sel?' ✓ deployed':''}</div>`+
+    `<div class="t"><i style="width:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></div><div class="v">${v.toFixed(3)}</div>`);
+});
+
+// Caffeine decay: C(t) = sum D * 0.5^((t - ti) / 5), half-life 5 h.
+(function(){
+  const svg=document.getElementById('decay'), NS='http://www.w3.org/2000/svg';
+  const drinks=[[8,126],[16,100]], T=5, x0=6, x1=30, bed=23;
+  const L=46,R=470,Tp=14,B=505, ymax=150;
+  const X=t=>L+(t-x0)/(x1-x0)*(R-L), Y=c=>B-c/ymax*(B-Tp);
+  const C=t=>drinks.reduce((s,[ti,d])=>s+(t>=ti?d*Math.pow(.5,(t-ti)/T):0),0);
+  const el=(tag,a,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;svg.appendChild(e);return e;};
+  const f='font-family:Avenir Next,Helvetica,Arial;';
+  // grid + axes
+  [0,50,100,150].forEach(c=>{el('line',{x1:L,x2:R,y1:Y(c),y2:Y(c),stroke:'#eee2d8'});
+    el('text',{x:L-6,y:Y(c)+5,'text-anchor':'end',style:f+'font-size:14px;fill:#6B5547'},c);});
+  [6,10,14,18,22,26,30].forEach(h=>el('text',{x:X(h),y:B+20,'text-anchor':'middle',style:f+'font-size:14px;fill:#6B5547'},
+    (h%24===0?12:h%12===0?12:h%12)+(h%24<12?'a':'p')));
+  el('text',{x:12,y:(Tp+B)/2,transform:`rotate(-90 12 ${(Tp+B)/2})`,'text-anchor':'middle',style:f+'font-size:13px;fill:#6B5547'},'mg active');
+  // area + line
+  let d='',a=`M${X(x0)},${Y(0)}`;
+  for(let t=x0;t<=x1+1e-9;t+=0.05){const p=`${X(t).toFixed(1)},${Y(C(t)).toFixed(1)}`;d+=(d?'L':'M')+p;a+='L'+p;}
+  a+=`L${X(x1)},${Y(0)}Z`;
+  el('path',{d:a,fill:'rgba(118,80,61,.13)'});
+  el('line',{x1:L,x2:R,y1:Y(50),y2:Y(50),stroke:'#2E7D4F','stroke-width':2.2,'stroke-dasharray':'7 5'});
+  el('text',{x:L+6,y:Y(50)+18,'text-anchor':'start',style:f+'font-size:13px;fill:#2E7D4F;font-weight:700'},'sleep-friendly 50 mg');
+  el('line',{x1:X(bed),x2:X(bed),y1:Tp,y2:B,stroke:'#4A2E22','stroke-width':1.6,'stroke-dasharray':'3 4'});
+  el('text',{x:X(bed)+5,y:Tp+12,'text-anchor':'start',style:f+'font-size:13px;fill:#4A2E22;font-weight:700'},'bedtime');
+  el('path',{d,fill:'none',stroke:'#76503D','stroke-width':3.6,'stroke-linejoin':'round'});
+  el('circle',{cx:X(bed),cy:Y(C(bed)),r:6,fill:'#8A3B2E',stroke:'#fff','stroke-width':2});
+  el('text',{x:X(bed)+8,y:Y(C(bed))-8,style:f+'font-size:15px;fill:#8A3B2E;font-weight:800'},Math.round(C(bed))+' mg');
+  drinks.forEach(([t,mg],i)=>el('text',{x:X(t)-6,y:Y(C(t))+4,'text-anchor':'end',style:f+'font-size:13px;fill:#4A2E22;font-weight:600'},
+    i?'kopi peng':'latte'));
+})();
+</script>
+</body>
+</html>

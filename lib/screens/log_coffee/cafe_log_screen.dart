@@ -4,6 +4,8 @@ import '../../models/coffee_log.dart';
 import '../../services/caffeine/caffeine_calculator.dart';
 import '../log_coffee/done_log_screen.dart';
 import '../../services/firestore/coffee_firestore_service.dart';
+import '../../services/statistics_service.dart';
+import '../../widgets/log_coffee/drink_picker.dart';
 import 'package:brewclock/theme/app_colors.dart';
 
 class CafeLogCoffee extends StatefulWidget {
@@ -18,6 +20,10 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
   String? selectedSize;
   int? selectedQuantity; // shots or servings, depending on the drink
   TimeOfDay? selectedTime;
+
+  // For "Your usual": read once, not on every rebuild
+  final Stream<List<CaffeineLog>> _coffeeLogs =
+      CoffeeFirestoreService.getCoffeeLogs();
 
   // custom "Other" inputs
   final TextEditingController _customNameController = TextEditingController();
@@ -82,8 +88,18 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
                 Text("Pick a drink : ", style: _sectionStyle),
                 const SizedBox(height: 10),
 
-                // Drink cards, two per row, built from the calculator table
-                ..._buildDrinkRows(),
+                // Your usual drinks, then groups, then "Another drink"
+                StreamBuilder<List<CaffeineLog>>(
+                  stream: _coffeeLogs,
+                  builder: (context, snapshot) => DrinkPicker(
+                    selected: selectedDrink,
+                    onTap: _selectDrink,
+                    usual: StatisticsService.usualDrinks(
+                      snapshot.data ?? const [],
+                      known: CaffeineCalculator.cafeDrinkNames,
+                    ),
+                  ),
+                ),
 
                 // Custom inputs
                 if (_isCustom) ...[
@@ -222,65 +238,21 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
     );
   }
 
-  // ---------- drink grid ----------
+  // ---------- drink choice ----------
 
-  List<Widget> _buildDrinkRows() {
-    final List<String> names = CaffeineCalculator.cafeDrinkNamesWithCustom;
-    final List<Widget> rows = [];
-
-    for (int i = 0; i < names.length; i += 2) {
-      final bool hasSecond = i + 1 < names.length;
-
-      rows.add(
-        Row(
-          children: [
-            Expanded(child: _drinkCard(names[i])),
-            const SizedBox(width: 12),
-            Expanded(
-              child: hasSecond ? _drinkCard(names[i + 1]) : const SizedBox(),
-            ),
-          ],
-        ),
-      );
-      rows.add(const SizedBox(height: 10));
-    }
-
-    return rows;
-  }
-
-  Widget _drinkCard(String name) {
+  void _selectDrink(String name) {
     final CafeDrink? data = CaffeineCalculator.cafeDrink(name);
+    setState(() {
+      selectedDrink = selectedDrink == name ? null : name;
 
-    void onTap() {
-      setState(() {
-        selectedDrink = selectedDrink == name ? null : name;
+      // pre-fill the quantity (e.g. Flat White = 2 shots)
+      selectedQuantity = (selectedDrink == null || data == null)
+          ? null
+          : data.defaultQuantity;
 
-        // pre-fill the quantity (e.g. Flat White = 2 shots)
-        selectedQuantity = (selectedDrink == null || data == null)
-            ? null
-            : data.defaultQuantity;
-
-        _customNameController.clear();
-        _customMgController.clear();
-      });
-    }
-
-    // "Other" has no fixed caffeine value to show
-    if (data == null) {
-      return SelectionCard(
-        label: name,
-        selected: selectedDrink == name,
-        onTap: onTap,
-      );
-    }
-
-    return SelectionCard(
-      label: name,
-      value: data.mgPerUnit * data.defaultQuantity,
-      unit: "mg",
-      selected: selectedDrink == name,
-      onTap: onTap,
-    );
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
   Widget _sizeCard(String label, int oz) {

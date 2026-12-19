@@ -3,8 +3,8 @@
 // ============================================================
 //
 // Two palettes in the same coffee family:
-//   - day:   a soft "latte" look (cream background, caramel accents)
-//   - night: a soft "mocha" look (warm brown, pastel caramel accents)
+//   - day:   soft nude tones (ivory, sand, rosy cocoa accents)
+//   - night: BrewClock's original dark coffee look (espresso, gold)
 //
 // Screens never use hex codes. They use AppColors.card,
 // AppColors.accent, AppColors.textPrimary... which return the colour from
@@ -12,6 +12,27 @@
 //
 // Day / Night / Match phone is chosen in Profile > Appearance
 // (see theme_controller.dart).
+//
+// ------------------------------------------------------------
+//  Design rules these palettes follow (checked by
+//  test/design_rules_test.dart, so run `flutter test` after editing):
+// ------------------------------------------------------------
+//  1. Readable text (WCAG 2.2 AA, 1.4.3): every text colour (textPrimary,
+//     textSecondary, textMuted, accent, sleep, success, warning, danger)
+//     has at least 4.5:1 contrast on every surface (background, card,
+//     cardRaised, elevated). These colours are also used for small labels.
+//  2. Readable buttons: onAccent has at least 4.5:1 on accent.
+//  3. Visible controls (WCAG 1.4.11): `outline` (input fields, radio
+//     circles, tappable boxes) has at least 3:1 on the surfaces it sits on.
+//     `border` is only for decoration (dividers, empty progress bars).
+//  4. Nothing blends: card, elevated (sheets, bottom bar) and cardRaised
+//     each stand apart from what they sit on (at least 1.15:1), and
+//     cardRaised is lighter than card, in both modes.
+//  5. 60-30-10: background ~60%, cards ~30%, accent ~10%. Keep accent for
+//     what matters (buttons, highlights), not large areas.
+//  6. Night mode: no pure black or pure white (they cause glare).
+//  7. Colour is never the only signal: good/careful/error colours always
+//     come with words or icons (WCAG 1.4.1).
 
 import 'package:flutter/material.dart';
 
@@ -24,7 +45,8 @@ class BrewPalette {
   final Color card; // cards
   final Color cardRaised; // boxes inside cards, chips, input fields
   final Color elevated; // bottom navigation bar and bottom sheets
-  final Color border; // outlines, progress-bar tracks
+  final Color border; // decoration only: dividers, progress-bar tracks
+  final Color outline; // controls: input fields, radio circles (3:1)
 
   // Text and icons
   final Color textPrimary; // titles, main numbers
@@ -49,6 +71,7 @@ class BrewPalette {
     required this.cardRaised,
     required this.elevated,
     required this.border,
+    required this.outline,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -65,78 +88,84 @@ class BrewPalette {
 class AppColors {
   AppColors._();
 
-  /// ☀️ Day: a light beige background with stronger peach cards, so the
-  /// cards stand out. Text and accents are dark enough to read on them.
+  /// ☀️ Day: aesthetic nude. Ivory page, sand-nude cards, light ivory
+  /// boxes and sheets, rosy cocoa accents.
   static const BrewPalette day = BrewPalette(
     brightness: Brightness.light,
-    background: Color(0xFFF4E6D8), // light beige
-    card: Color(0xFFF2C9AB), // peach
-    cardRaised: Color(0xFFE8B793), // deeper peach (boxes inside cards)
-    elevated: Color(0xFFF8E9DC), // light peach (sheets, bottom bar)
-    border: Color(0xFFC9A283),
-    textPrimary: Color(0xFF3D2E26), // espresso
-    textSecondary: Color(0xFF55433A),
-    textMuted: Color(0xFF654F41),
-    accent: Color(0xFF8F5D36), // caramel
-    accentDeep: Color(0xFF734726),
-    onAccent: Color(0xFFFFF6EE), // cream text on caramel buttons
-    sleep: Color(0xFF386F9C), // soft blue
-    success: Color(0xFF3D7046), // sage
-    warning: Color(0xFFA65420), // apricot
-    danger: Color(0xFFB34A46), // rose
+    background: Color(0xFFEFE6DD), // ivory nude
+    card: Color(0xFFE3CCBA), // sand nude
+    cardRaised: Color(0xFFF7F1EA), // light ivory (boxes inside cards)
+    elevated: Color(0xFFFBF8F4), // warm white (sheets, bottom bar)
+    border: Color(0xFFCDB5A3),
+    outline: Color(0xFF806B5B),
+    textPrimary: Color(0xFF3B302A), // deep cocoa
+    textSecondary: Color(0xFF574941),
+    textMuted: Color(0xFF63544A),
+    accent: Color(0xFF7A4B3A), // rosy cocoa
+    accentDeep: Color(0xFF5E392B),
+    onAccent: Color(0xFFFBF6F1), // ivory text on accent buttons
+    sleep: Color(0xFF3A5A74), // dusty blue
+    success: Color(0xFF4A5E3A), // olive sage
+    warning: Color(0xFF85461C), // clay
+    danger: Color(0xFF973A3A), // dusty red
   );
 
-  /// 🌙 Night: mocha. Softer, warmer browns than before, with pastel
-  /// accents.
+  /// 🌙 Night: BrewClock's original dark coffee colours. Only small nudges
+  /// where the original broke a design rule (marked "nudged").
   static const BrewPalette night = BrewPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF2E2622), // warm mocha
-    card: Color(0xFF3E332D),
-    cardRaised: Color(0xFF4D4038),
-    elevated: Color(0xFF372D28),
-    border: Color(0xFF66574C),
-    textPrimary: Color(0xFFFBF5EF), // milk
-    textSecondary: Color(0xFFE3D5CA),
-    textMuted: Color(0xFFBBA899),
-    accent: Color(0xFFEECBA3), // pastel caramel
-    accentDeep: Color(0xFFC9A27E),
-    onAccent: Color(0xFF3A2C24), // espresso text on caramel buttons
-    sleep: Color(0xFFA9D4F5), // pastel sky
-    success: Color(0xFFAEDDB3), // pastel mint
-    warning: Color(0xFFF6AE88), // pastel peach
-    danger: Color(0xFFF4A3A0), // pastel rose
+    background: Color(0xFF1A1411), // espresso
+    card: Color(0xFF30261F),
+    cardRaised: Color(0xFF43312A), // nudged from 3A291F: stands out in cards
+    elevated: Color(0xFF2F231C), // nudged from 2B1F19: bar stands out
+    border: Color(0xFF4A3B31),
+    outline: Color(0xFF9A8577), // nudged from 694B3B: fields visible
+    textPrimary: Color(0xFFFFF8F2), // nudged from pure white: less glare
+    textSecondary: Color(0xFFC1BCB8), // = original white 70%
+    textMuted: Color(0xFFB8A99C),
+    accent: Color(0xFFD8B17B), // gold
+    accentDeep: Color(0xFFD8A15B),
+    onAccent: Color(0xFF1A1411), // espresso text on gold buttons
+    sleep: Color(0xFF00BCD4), // cyan
+    success: Color(0xFF8FC98F),
+    warning: Color(0xFFE0A86A),
+    danger: Color(0xFFFFA8A8), // the original error pink (E65A4F too dark)
   );
 
-  static BrewPalette _current = night;
+  // Remember day/night, not the palette itself, so edits to the palettes
+  // above show up with a hot reload.
+  static Brightness _brightness = Brightness.dark;
 
   /// The palette in use right now.
-  static BrewPalette get current => _current;
+  static BrewPalette get current =>
+      _brightness == Brightness.dark ? night : day;
 
-  /// Called by the app when Day/Night changes (see main.dart).
+  /// Called by the app when Day/Night changes (see theme_controller.dart).
   static void use(Brightness brightness) {
-    _current = brightness == Brightness.dark ? night : day;
+    _brightness = brightness;
   }
 
-  static bool get isDark => _current.brightness == Brightness.dark;
+  static bool get isDark => current.brightness == Brightness.dark;
 
   // Short names used by the screens
-  static Color get background => _current.background;
-  static Color get card => _current.card;
-  static Color get cardRaised => _current.cardRaised;
-  static Color get elevated => _current.elevated;
-  static Color get border => _current.border;
-  static Color get textPrimary => _current.textPrimary;
-  static Color get textSecondary => _current.textSecondary;
-  static Color get textMuted => _current.textMuted;
-  static Color get accent => _current.accent;
-  static Color get accentDeep => _current.accentDeep;
-  static Color get onAccent => _current.onAccent;
-  static Color get sleep => _current.sleep;
-  static Color get success => _current.success;
-  static Color get warning => _current.warning;
-  static Color get danger => _current.danger;
+  static Color get background => current.background;
+  static Color get card => current.card;
+  static Color get cardRaised => current.cardRaised;
+  static Color get elevated => current.elevated;
+  static Color get border => current.border;
+  static Color get outline => current.outline;
+  static Color get textPrimary => current.textPrimary;
+  static Color get textSecondary => current.textSecondary;
+  static Color get textMuted => current.textMuted;
+  static Color get accent => current.accent;
+  static Color get accentDeep => current.accentDeep;
+  static Color get onAccent => current.onAccent;
+  static Color get sleep => current.sleep;
+  static Color get success => current.success;
+  static Color get warning => current.warning;
+  static Color get danger => current.danger;
 
   /// Faint lines (grids, dividers): the text colour, mostly see-through.
   static Color faint(double alpha) =>
-      _current.textPrimary.withValues(alpha: alpha);
+      current.textPrimary.withValues(alpha: alpha);
 }

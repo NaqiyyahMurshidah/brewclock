@@ -34,7 +34,7 @@ class SelectionCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
 
           decoration: BoxDecoration(
-            color: selected ? AppColors.accent : AppColors.cardRaised,
+            color: selected ? AppColors.accent : AppColors.card,
             borderRadius: BorderRadius.circular(20),
 
             border: Border.all(

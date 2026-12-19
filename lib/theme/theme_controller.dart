@@ -11,10 +11,10 @@ enum AppearanceMode {
     'Follows your phone\'s light or dark setting',
     Icons.brightness_auto_outlined,
   ),
-  day('Day', 'Warm peach and beige colours', Icons.light_mode_outlined),
+  day('Day', 'Soft nude tones', Icons.light_mode_outlined),
   night(
     'Night',
-    'Soft mocha colours, easy on the eyes',
+    'Dark coffee colours, easy on the eyes',
     Icons.dark_mode_outlined,
   );
 

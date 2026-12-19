@@ -10,14 +10,16 @@ class BrewClockLogo extends StatelessWidget {
 
   const BrewClockLogo({super.key, this.compact = false});
 
+  static const String asset = 'assets/images/logo.png';
+
   @override
   Widget build(BuildContext context) {
     if (compact) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.coffee_rounded, color: authAccent, size: 38),
-          SizedBox(width: 10),
+          Image.asset(asset, width: 48, height: 48, semanticLabel: 'BrewClock'),
+          const SizedBox(width: 10),
           Text(
             "BrewClock",
             style: TextStyle(
@@ -32,17 +34,13 @@ class BrewClockLogo extends StatelessWidget {
 
     return Column(
       children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(Icons.nightlight_round, color: authAccent, size: 85),
-            Positioned(
-              bottom: 0,
-              child: Icon(Icons.coffee_rounded, color: authAccent, size: 60),
-            ),
-          ],
+        Image.asset(
+          asset,
+          width: 140,
+          height: 140,
+          semanticLabel: 'BrewClock logo',
         ),
-        SizedBox(height: 18),
+        const SizedBox(height: 10),
         Text(
           "BrewClock",
           style: TextStyle(
@@ -51,7 +49,7 @@ class BrewClockLogo extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
           "Better coffee, better sleep.",
           style: TextStyle(color: authAccent, fontSize: 16),

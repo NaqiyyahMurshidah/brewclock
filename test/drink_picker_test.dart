@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:brewclock/models/coffee_log.dart';
 import 'package:brewclock/services/caffeine/caffeine_calculator.dart';
 import 'package:brewclock/services/statistics_service.dart';
+import 'package:brewclock/widgets/common/choice_tiles.dart';
 import 'package:brewclock/widgets/log_coffee/drink_picker.dart';
 
 CaffeineLog _cafe(String name, int day) => CaffeineLog.cafe(
@@ -112,7 +113,7 @@ void main() {
 
   testWidgets('tiles in a row match, and stay compact', (tester) async {
     await _pump(tester, selected: 'Caramel Macchiato');
-    final tiles = find.byType(DrinkTile);
+    final tiles = find.byType(ChoiceTile);
     // Espresso | Double Espresso are one row
     expect(
       tester.getSize(tiles.at(0)).height,

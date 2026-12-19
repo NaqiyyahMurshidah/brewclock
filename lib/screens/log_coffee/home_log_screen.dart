@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/common/choice_tiles.dart';
 import '../../widgets/common/selection_card.dart';
 import '../../services/caffeine/caffeine_calculator.dart';
 import '../../models/coffee_log.dart';
@@ -77,25 +78,14 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                 Text("Preparation :", style: _sectionStyle),
                 const SizedBox(height: 12),
 
-                Row(
-                  children: [
-                    Expanded(child: _prepCard(HomePrep.instant)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _prepCard(HomePrep.ground)),
-                  ],
+                ChoiceTileGrid(
+                  names: [for (final prep in _prepOrder) prep.name],
+                  selected: selectedPrep?.name,
+                  label: (name) => HomePrep.values.byName(name).label,
+                  detail: (name) =>
+                      "by ${HomePrep.values.byName(name).unitLabel}",
+                  onTap: (name) => _selectPrep(HomePrep.values.byName(name)),
                 ),
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    Expanded(child: _prepCard(HomePrep.sachet)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _prepCard(HomePrep.capsule)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                _prepCard(HomePrep.espresso),
 
                 // Brand
                 if (selectedPrep != null) ...[
@@ -103,20 +93,25 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
                   Text("Brand :", style: _sectionStyle),
                   const SizedBox(height: 12),
 
-                  ...[
-                    ...CaffeineCalculator.brandsFor(selectedPrep!),
-                    CaffeineCalculator.customBrand,
-                  ].map((brand) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _brandCard(brand),
-                    );
-                  }),
+                  ChoiceTileGrid(
+                    names: CaffeineCalculator.brandsFor(selectedPrep!),
+                    selected: selectedBrand,
+                    detail: (brand) =>
+                        "${CaffeineCalculator.homeMgPerUnit(selectedPrep!, brand)}"
+                        " mg per ${selectedPrep!.unitLabel}",
+                    onTap: _selectBrand,
+                  ),
+                  const SizedBox(height: 22),
+                  OtherChoiceButton(
+                    title: "Another brand",
+                    selected: _isCustom,
+                    onTap: () => _selectBrand(CaffeineCalculator.customBrand),
+                  ),
                 ],
 
                 //custom caffeien inputs
                 if (selectedPrep != null && _isCustom) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 16),
                   _customField(
                     controller: _customNameController,
                     label: "Brand name (optional)",
@@ -146,7 +141,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
 
                 // Amount
                 if (selectedPrep != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 24),
                   Text(
                     "${_capitalize(selectedPrep!.unitLabel)} Amount :",
                     style: _sectionStyle,
@@ -269,34 +264,33 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
     );
   }
 
-  Widget _prepCard(HomePrep prep) {
-    return SelectionCard(
-      label: prep.label,
-      selected: selectedPrep == prep,
-      onTap: () {
-        setState(() {
-          selectedPrep = selectedPrep == prep ? null : prep;
+  // Most common at home first
+  static const List<HomePrep> _prepOrder = [
+    HomePrep.instant,
+    HomePrep.sachet,
+    HomePrep.ground,
+    HomePrep.capsule,
+    HomePrep.espresso,
+  ];
 
-          // brands and units differ per prep, so reset both
-          selectedBrand = null;
-          selectedAmount = null;
-          _customNameController.clear();
-          _customMgController.clear();
-        });
-      },
-    );
+  void _selectPrep(HomePrep prep) {
+    setState(() {
+      selectedPrep = selectedPrep == prep ? null : prep;
+
+      // brands and units differ per prep, so reset both
+      selectedBrand = null;
+      selectedAmount = null;
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
-  Widget _brandCard(String brand) {
-    return SelectionCard(
-      label: brand,
-      selected: selectedBrand == brand,
-      onTap: () {
-        setState(() {
-          selectedBrand = selectedBrand == brand ? null : brand;
-        });
-      },
-    );
+  void _selectBrand(String brand) {
+    setState(() {
+      selectedBrand = selectedBrand == brand ? null : brand;
+      _customNameController.clear();
+      _customMgController.clear();
+    });
   }
 
   Future<void> _pickTime() async {

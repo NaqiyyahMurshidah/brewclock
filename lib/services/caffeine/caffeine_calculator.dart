@@ -142,6 +142,14 @@ class CaffeineCalculator {
     return (product.mg * amount / product.perUnit).round();
   }
 
+  /// Caffeine in one unit the user picks (1 sachet, 1 teaspoon, 1 shot...),
+  /// for the labels on the brand tiles.
+  static int homeMgPerUnit(HomePrep prep, String brand) => calculateHomeCoffee(
+    prep: prep,
+    brand: brand,
+    amount: prep.amountMultiplier,
+  );
+
   static List<String> brandsFor(HomePrep prep) =>
       _homeData[prep]?.keys.toList() ?? [];
 

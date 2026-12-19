@@ -432,6 +432,7 @@ class _CafeLogCoffeeState extends State<CafeLogCoffee> {
           builder: (context) => DoneLogScreen(
             drinkName: log.drinkName ?? "Coffee",
             caffeineMg: log.caffeineMg,
+            consumedAt: log.consumedAt,
           ),
         ),
         result: true,

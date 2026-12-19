@@ -385,6 +385,7 @@ class _HomeLogCoffeeState extends State<HomeLogCoffee> {
           builder: (context) => DoneLogScreen(
             drinkName: log.drinkName ?? "Coffee",
             caffeineMg: log.caffeineMg,
+            consumedAt: log.consumedAt,
           ),
         ),
         result: true,
